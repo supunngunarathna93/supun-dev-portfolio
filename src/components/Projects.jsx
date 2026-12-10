@@ -20,7 +20,7 @@ const WORKS = [
     category: 'event',
     timecode: '00:04:12:08',
     // Local public asset (or direct link: https://lh3.googleusercontent.com/d/1P-vAA8wyH9jfcHlcV-XLYWkJKOr1glV7)
-    thumb: '/projects/bts-uovt-2026.png',
+    thumb: '/projects/thumb-bts-uovt.jpg',
     videoLink: 'https://drive.google.com/file/d/1aQyKoRgEV2HxwVil0fyPZvU4PCp41dLy/view?usp=sharing',
     featured: true,
   },
@@ -34,7 +34,7 @@ const WORKS = [
     category: 'documentary',
     timecode: '00:06:38:14',
     // VIDEO SLOT ↓
-    thumb: '/projects/hanthana.jpeg',
+    thumb: '/projects/thumb-hanthana.jpg',
     videoLink: 'https://drive.google.com/file/d/1FYkNnhN2gbtFoDSTXEBm3l2FJe7s42v8/view?usp=drive_link',
   },
   {
@@ -47,7 +47,7 @@ const WORKS = [
     category: 'documentary',
     timecode: '00:03:47:02',
     // VIDEO SLOT ↓
-    thumb: '/projects/siythra-session-2026.png',
+    thumb: '/projects/thumb-siythra.jpg',
     videoLink: 'https://drive.google.com/file/d/1DjOdI3DoeOqLTrH7fZrzAZMXM91Etk01/view?usp=sharing',
   },
   {
@@ -60,7 +60,7 @@ const WORKS = [
     category: 'motion',
     timecode: '00:01:58:21',
     // VIDEO SLOT ↓
-    thumb: '/projects/reveal.png',
+    thumb: '/projects/thumb-freshers-reveal.jpg',
     videoLink: 'https://drive.google.com/file/d/1C9qiE04p2PnkujZGzVaRAd9hH0eJw1qr/view?usp=drive_link',
   },
   {
@@ -73,7 +73,7 @@ const WORKS = [
     category: 'event',
     timecode: '00:08:14:06',
     // VIDEO SLOT ↓
-    thumb: '/projects/after movie.png',
+    thumb: '/projects/thumb-freshers-aftermovie.jpg',
     videoLink: 'https://www.facebook.com/share/v/1Fm55d4S2S/',
     featured: true,
   },
