@@ -87,7 +87,7 @@ const WORKS = [
     category: 'social',
     timecode: '00:01:02:14',
     thumb: '/projects/lolc-reel-meaning.jpg',
-    thumbPosition: 'center 38%',
+    thumbPosition: 'center',
     videoLink: 'https://drive.google.com/file/d/1B8K0D4YTePqt3Wf00ZO0bMvMSzywNCBy/view?usp=drive_link',
     featured: true,
   },
@@ -101,7 +101,7 @@ const WORKS = [
     category: 'social',
     timecode: '00:00:58:09',
     thumb: '/projects/lolc-reel-nature.jpg',
-    thumbPosition: 'center 38%',
+    thumbPosition: 'center',
     videoLink: 'https://drive.google.com/file/d/1UiadkRfmgDLN25G7ncsO5RoXl5BioOMa/view?usp=drive_link',
   },
   {
@@ -114,7 +114,7 @@ const WORKS = [
     category: 'social',
     timecode: '00:01:05:18',
     thumb: '/projects/lolc-reel-wildlife.jpg',
-    thumbPosition: 'center 38%',
+    thumbPosition: 'center',
     videoLink: 'https://drive.google.com/file/d/1QUc553seXMBm-vRNY0PhtnLJlSu3TbZm/view?usp=drive_link',
   },
   {
@@ -127,7 +127,7 @@ const WORKS = [
     category: 'social',
     timecode: '00:00:54:22',
     thumb: '/projects/lolc-reel-lesson.jpg',
-    thumbPosition: 'center 38%',
+    thumbPosition: 'center',
     videoLink: 'https://drive.google.com/file/d/16Wkki8nDSOlEFl1BNStkCA9u3dCn6Hck/view?usp=drive_link',
   },
   {
@@ -140,7 +140,7 @@ const WORKS = [
     category: 'social',
     timecode: '00:00:59:11',
     thumb: '/projects/lolc-reel-shaped.jpg',
-    thumbPosition: 'center 38%',
+    thumbPosition: 'center',
     videoLink: 'https://drive.google.com/file/d/1ysasYuJU18uT5-dTjxQ8f7kY7jGW1OPD/view?usp=drive_link',
   },
 ];
