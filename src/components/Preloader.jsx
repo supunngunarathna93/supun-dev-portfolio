@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 
@@ -17,12 +17,15 @@ const MASK_PATH_2 = "M 617.7 337.4 Q 617.7 337.4, 623.7 346.4 Q 629.7 355.4, 640
 
 const MASK_PATH_3 = "M 714.6 327.3 Q 714.6 327.3, 722.9 338.8 Q 731.1 350.3, 734.0 352.5 Q 736.8 354.6, 740.8 356.1 Q 744.7 357.7, 748.6 357.8 Q 752.5 357.8, 756.6 355.9 Q 760.8 354, 763.0 351.9 Q 765.2 349.9, 767.2 346.8 Q 769.2 343.6, 770.4 338.1 Q 771.5 332.7, 772.3 332.5 Q 773 332.4, 778.0 335.8 Q 782.9 339.2, 790.0 345.3 Q 797.2 351.3, 802.0 353.9 Q 806.9 356.4, 809.8 357.0 Q 812.7 357.7, 816.5 357.2 Q 820.3 356.7, 822.3 355.5 Q 824.3 354.3, 828.3 348.6 Q 832.2 342.9, 834.1 341.0 Q 836 339.2, 838.0 338.7 Q 839.9 338.2, 843.8 339.1 Q 847.8 340, 850.8 341.5 Q 853.8 343, 865.3 351.4 Q 876.8 359.9, 882.8 362.7 L 888.8 365.5";
 
-// Precise proportional timing (total draw = 2.20s continuous)
-const START_DELAY = 0.15;
-const DUR_1 = 1.28;
-const DUR_2 = 0.49;
-const DUR_3 = 0.43;
-const TOTAL_DRAW = START_DELAY + DUR_1 + DUR_2 + DUR_3; // 2.35s
+// Precise proportional timing — total draw 1.35s across the three strokes
+// (lengths 688.1px / 264.7px / 226.7px = 58.3% / 22.5% / 19.2%, so
+// 0.79s / 0.30s / 0.26s), plus a 0.10s start delay. Was 2.35s total draw.
+const START_DELAY = 0.10;
+const DUR_1 = 0.79;
+const DUR_2 = 0.30;
+const DUR_3 = 0.26;
+const TOTAL_DRAW = START_DELAY + DUR_1 + DUR_2 + DUR_3; // 1.45s
+const SETTLE_HOLD = 0.15; // was 0.40s — total to exit: 1.60s (was 2.75s)
 
 export default function Preloader() {
   const { t } = useTranslation();
@@ -40,7 +43,8 @@ export default function Preloader() {
   const [active, setActive] = useState(shouldRun);
   const [readinessMet, setReadinessMet] = useState(false);
   const [animFinished, setAnimFinished] = useState(false);
-  const [timecode, setTimecode] = useState('01:00:00:00');
+  // Timecode is written straight to the DOM (see below) — never via
+  // setState, so the 24fps tick cannot re-render this component.
 
   // Lock scroll while visible
   useEffect(() => {
@@ -79,25 +83,33 @@ export default function Preloader() {
     };
   }, [active]);
 
-  // Readiness checker: fonts + hero poster only (NEVER wait for window.onload or videos)
+  // Readiness checker: fonts + hero poster only (NEVER wait for window.onload or videos).
+  // Each source is raced against a short timeout, and the absolute ceiling
+  // is 2.5s (was 6s) — readiness must never hold the site hostage; the
+  // draw animation finishing is the main exit gate.
   useEffect(() => {
     if (!active) return;
 
     let isSubscribed = true;
+    const timeout = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
     const checkReadiness = async () => {
       try {
-        // Wait only for web fonts to avoid layout flash
-        if (document.fonts && document.fonts.ready) {
-          await document.fonts.ready;
-        }
-        // Preload only hero poster frame, not heavy video
-        await new Promise((resolve) => {
-          const img = new Image();
-          img.src = 'https://picsum.photos/seed/cinematic-edit-suite/1280/720';
-          img.onload = resolve;
-          img.onerror = resolve;
-        });
+        const fonts = document.fonts?.ready
+          ? Promise.race([document.fonts.ready, timeout(1000)])
+          : Promise.resolve();
+        // Preload the real hero portrait (local file), not heavy video
+        // and not the old picsum placeholder (external, failed offline).
+        const hero = Promise.race([
+          new Promise((resolve) => {
+            const img = new Image();
+            img.src = '/hero/supun-cutout-900.webp';
+            img.onload = resolve;
+            img.onerror = resolve;
+          }),
+          timeout(1200),
+        ]);
+        await Promise.all([fonts, hero]);
       } catch {
         // Graceful fallback
       }
@@ -106,10 +118,10 @@ export default function Preloader() {
 
     checkReadiness();
 
-    // 6-second maximum safety ceiling
+    // 2.5-second maximum safety ceiling (was 6s)
     const fallbackTimer = setTimeout(() => {
       if (isSubscribed) setReadinessMet(true);
-    }, 6000);
+    }, 2500);
 
     return () => {
       isSubscribed = false;
@@ -117,19 +129,23 @@ export default function Preloader() {
     };
   }, [active]);
 
-  // SMPTE Timecode Counter (24 fps)
+  // SMPTE Timecode Counter (24 fps) — writes straight to the DOM node via
+  // a ref so the tick never triggers a React re-render (was setState on
+  // every ~41ms frame, re-rendering the whole preloader incl. the SVG).
+  const timecodeRef = useRef(null);
   useEffect(() => {
     if (!active) return;
 
     let frame = 0;
     const interval = setInterval(() => {
       frame++;
-      const totalFrames = frame;
-      const ff = String(totalFrames % 24).padStart(2, '0');
-      const totalSeconds = Math.floor(totalFrames / 24);
+      const ff = String(frame % 24).padStart(2, '0');
+      const totalSeconds = Math.floor(frame / 24);
       const ss = String(totalSeconds % 60).padStart(2, '0');
       const mm = String(Math.floor(totalSeconds / 60) % 60).padStart(2, '0');
-      setTimecode(`01:${mm}:${ss}:${ff}`);
+      if (timecodeRef.current) {
+        timecodeRef.current.textContent = `01:${mm}:${ss}:${ff}`;
+      }
     }, 1000 / 24);
 
     return () => clearInterval(interval);
@@ -142,14 +158,14 @@ export default function Preloader() {
     if (reduceMotion) {
       const t = setTimeout(() => {
         setAnimFinished(true);
-      }, 600);
+      }, 300); // was 600ms — still shows the signature statically
       return () => clearTimeout(t);
     }
 
-    // Continuous timeline: Total draw (2.35s) + short golden settle hold (0.40s) = 2.75s
+    // Continuous timeline: Total draw (1.45s) + short golden settle hold (0.15s) = 1.60s (was 2.75s)
     const t = setTimeout(() => {
       setAnimFinished(true);
-    }, (TOTAL_DRAW + 0.40) * 1000);
+    }, (TOTAL_DRAW + SETTLE_HOLD) * 1000);
 
     return () => clearTimeout(t);
   }, [active, reduceMotion]);
@@ -159,6 +175,8 @@ export default function Preloader() {
 
   const handleExitComplete = () => {
     sessionStorage.setItem('supun_has_preloaded', 'true');
+    // Release the scroll lock exactly on exit — no lingering overflow:hidden.
+    document.body.style.overflow = '';
     setActive(false);
   };
 
@@ -168,6 +186,7 @@ export default function Preloader() {
     <AnimatePresence onExitComplete={handleExitComplete}>
       {!isExiting ? (
         <motion.aside
+          data-portfolio-preloader="true"
           key="preloader"
           role="status"
           aria-label={t('preloader.aria_label', "Loading Supun Gunarathna's portfolio")}
@@ -177,7 +196,7 @@ export default function Preloader() {
             y: '-100%',
             opacity: 0.98,
             transition: {
-              duration: reduceMotion ? 0.3 : 0.65,
+              duration: reduceMotion ? 0.25 : 0.45, // was 0.30 / 0.65
               ease: [0.76, 0, 0.24, 1], // Smooth cinematic curtain wipe
             },
           }}
@@ -185,7 +204,7 @@ export default function Preloader() {
             position: 'fixed',
             inset: 0,
             zIndex: 10000,
-            background: 'var(--ink, #0B0B0D)',
+            background: 'var(--page-bg, #0B0B0D)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -239,7 +258,7 @@ export default function Preloader() {
                       {/* Black base */}
                       <rect x="360" y="210" width="540" height="210" fill="#000000" />
 
-                      {/* Stroke 1: S & body flourish (Starts 0.15s, duration 1.28s) */}
+                      {/* Stroke 1: S & body flourish (Starts 0.10s, duration 0.79s) */}
                       <motion.path
                         d={MASK_PATH_1}
                         fill="none"
@@ -257,7 +276,7 @@ export default function Preloader() {
                         }}
                       />
 
-                      {/* Stroke 2: Middle connective flourish (Starts exactly at 1.43s, duration 0.49s, zero gap) */}
+                      {/* Stroke 2: Middle connective flourish (Starts exactly at 0.89s, duration 0.30s, zero gap) */}
                       <motion.path
                         d={MASK_PATH_2}
                         fill="none"
@@ -275,7 +294,7 @@ export default function Preloader() {
                         }}
                       />
 
-                      {/* Stroke 3: Terminal flourish (Starts exactly at 1.92s, duration 0.43s, zero gap) */}
+                      {/* Stroke 3: Terminal flourish (Starts exactly at 1.19s, duration 0.26s, zero gap) */}
                       <motion.path
                         d={MASK_PATH_3}
                         fill="none"
@@ -334,8 +353,8 @@ export default function Preloader() {
                 opacity: 0.85,
               }}
             />
-            <span style={{ color: 'var(--smoke, #A09FA8)', fontWeight: 500 }}>
-              {timecode}
+            <span ref={timecodeRef} style={{ color: 'var(--smoke, #A09FA8)', fontWeight: 500 }}>
+              01:00:00:00
             </span>
             <span style={{ opacity: 0.45 }}>·</span>
             <span style={{ opacity: 0.65 }}>24 FPS</span>

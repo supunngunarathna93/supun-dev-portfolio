@@ -1,0 +1,23 @@
+.card.project-lineup-card {
+  position: relative;
+  /* Motion owns the entrance transform; CSS must not interpolate each frame. */
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
+.card.project-lineup-card:hover { transform: none; }
+.project-lineup-rule {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--amber);
+  z-index: 2;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .3s ease;
+  pointer-events: none;
+}
+.project-lineup-card:hover .project-lineup-rule,
+.project-lineup-card:focus-visible .project-lineup-rule { transform: scaleX(1); }
+.project-lineup-card:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .project-lineup-rule { transition: none; }
+}

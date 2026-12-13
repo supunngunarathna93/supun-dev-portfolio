@@ -1,184 +1,96 @@
-import { useRef, useState } from 'react';
-import { motion, useInView, AnimatePresence, useReducedMotion } from 'framer-motion';
+﻿import { useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import {
-  FilmStrip,
-  Palette,
-  DeviceMobile,
-  Star,
-  WaveformSlash,
-  Lightning,
-} from '@phosphor-icons/react';
+import { FilmStrip, Palette, DeviceMobile, Star, WaveformSlash, Lightning, Plus, ArrowUpRight } from '@phosphor-icons/react';
+import SectionTitle from './SectionTitle';
+import './services.css';
 
-const ease = [0.16, 1, 0.3, 1];
-
-const SERVICE_ICONS = [
-  FilmStrip,
-  Palette,
-  DeviceMobile,
-  Star,
-  Lightning,
-  WaveformSlash,
+const ease = [.16, 1, .3, 1];
+const SERVICES = [
+  { key: 's1', icon: FilmStrip, tools: ['Premiere Pro', 'DaVinci Resolve'] },
+  { key: 's2', icon: Palette, tools: ['DaVinci Resolve'] },
+  { key: 's3', icon: DeviceMobile, tools: ['CapCut', 'Premiere Pro'] },
+  { key: 's4', icon: Star, tools: ['Premiere Pro', 'DaVinci Resolve'] },
+  { key: 's5', icon: Lightning, tools: ['After Effects', 'Fusion'] },
+  { key: 's6', icon: WaveformSlash, tools: ['Fairlight', 'Adobe Audition'] },
 ];
-
-const SERVICE_KEYS = ['s1', 's2', 's3', 's4', 's5', 's6'];
 
 export default function Services() {
   const { t } = useTranslation();
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-60px' });
   const reduce = useReducedMotion();
-  const [open, setOpen] = useState(null);
-
-  const toggle = (key) => setOpen(open === key ? null : key);
-
+  const [open, setOpen] = useState('s1');
+  const [preview, setPreview] = useState('s1');
+  const activeIndex = SERVICES.findIndex(service => service.key === preview);
+  const active = SERVICES[activeIndex];
+  const Icon = active.icon;
   return (
-    <section id="services" style={{ padding: '8rem 0' }}>
-      <div className="container" ref={ref}>
-        {/* Header */}
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease }}
-          style={{ marginBottom: '3rem' }}
-        >
-          <h2 style={{
-            fontFamily: 'var(--font-sans)',
-            fontSize: 'clamp(1.8rem, 4.5vw, 3rem)',
-            fontWeight: 800,
-            letterSpacing: '-0.03em',
-            color: 'var(--bone)',
-            marginBottom: '0.6rem',
-          }}>
-            {t('services.title')}
-          </h2>
-          <p style={{
-            fontFamily: 'var(--font-sans)',
-            fontSize: '0.95rem',
-            color: 'var(--smoke)',
-            maxWidth: '44ch',
-            lineHeight: 1.7,
-          }}>
-            {t('services.subtitle')}
-          </p>
-        </motion.div>
+    <section id="services" className="services-studio" aria-label={t('services.title')}>
+      <div className="container">
+        <div className="services-heading">
+          <div>
+            <p className="services-eyebrow">06 / {t('services.title')}</p>
+            <SectionTitle title={t('services.title')} showRule={false}
+              titleStyle={{ fontSize: 'clamp(2.6rem, 5vw, 4.5rem)', fontWeight: 700, letterSpacing: '-.055em', lineHeight: 1.05 }} />
+          </div>
+          <p>{t('services.subtitle')}</p>
+        </div>
+        <div className="services-composition">
+          <aside className="services-preview" aria-hidden="true">
+            <div className="services-preview-top"><span>POST / PRODUCTION</span><span>{String(activeIndex + 1).padStart(2, '0')} / 06</span></div>
+            <div className="services-preview-art">
+              <div className="services-preview-grid" />
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={preview} className="services-preview-symbol"
+                  initial={reduce ? false : { opacity: 0, scale: .82, rotate: -12 }}
+                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                  exit={{ opacity: 0, scale: reduce ? 1 : 1.08, rotate: reduce ? 0 : 8 }}
+                  transition={{ duration: reduce ? 0 : .35, ease }}>
+                  <Icon size={94} weight="thin" />
+                </motion.div>
+              </AnimatePresence>
+              <span className="services-preview-index">{String(activeIndex + 1).padStart(2, '0')}</span>
+            </div>
+            <div className="services-preview-caption">
+              <p>{t(`services.${preview}_title`)}</p>
+              <div className="services-preview-bars">{SERVICES.map(service => <span key={service.key} data-active={service.key === preview} />)}</div>
+            </div>
+          </aside>
 
-        {/* Services list — vertical accordion */}
-        <div style={{ display: 'flex', flexDirection: 'column' }} role="list">
-          {SERVICE_KEYS.map((key, i) => {
-            const Icon = SERVICE_ICONS[i];
-            const isOpen = open === key;
-            return (
-              <motion.div
-                key={key}
-                initial={reduce ? false : { opacity: 0, x: -20 }}
-                animate={inView ? { opacity: 1, x: 0 } : {}}
-                transition={{ duration: 0.5, delay: 0.05 + i * 0.07, ease }}
-                role="listitem"
-              >
-                <button
-                  onClick={() => toggle(key)}
-                  aria-expanded={isOpen}
-                  aria-controls={`service-body-${key}`}
-                  id={`service-hdr-${key}`}
-                  style={{
-                    width: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '1rem',
-                    padding: '1.35rem 0',
-                    background: 'none',
-                    border: 'none',
-                    borderTop: i === 0 ? '1px solid var(--border)' : 'none',
-                    borderBottom: '1px solid var(--border)',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                  }}
-                >
-                  {/* Icon */}
-                  <div style={{
-                    flexShrink: 0,
-                    width: 40, height: 40,
-                    borderRadius: 'var(--r-sm)',
-                    background: isOpen ? 'var(--amber)' : 'var(--surface-2)',
-                    border: '1px solid',
-                    borderColor: isOpen ? 'var(--amber)' : 'var(--border)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    transition: 'background var(--t-fast), border-color var(--t-fast)',
-                  }}>
-                    <Icon
-                      size={18}
-                      weight="regular"
-                      style={{ color: isOpen ? 'var(--ink)' : 'var(--smoke)', transition: 'color var(--t-fast)' }}
-                    />
-                  </div>
-
-                  {/* Number + title */}
-                  <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <span style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.62rem',
-                      color: 'var(--fog)',
-                      letterSpacing: '0.12em',
-                      flexShrink: 0,
-                    }}>
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span style={{
-                      fontFamily: 'var(--font-sans)',
-                      fontSize: 'clamp(1rem, 2vw, 1.2rem)',
-                      fontWeight: 600,
-                      color: isOpen ? 'var(--amber)' : 'var(--bone)',
-                      letterSpacing: '-0.01em',
-                      transition: 'color var(--t-fast)',
-                    }}>
-                      {t(`services.${key}_title`)}
-                    </span>
-                  </div>
-
-                  {/* Chevron */}
-                  <span style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.8rem',
-                    color: isOpen ? 'var(--amber)' : 'var(--fog)',
-                    transition: 'transform 0.25s, color var(--t-fast)',
-                    transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                    display: 'inline-block',
-                  }} aria-hidden="true">
-                    ↓
-                  </span>
-                </button>
-
-                {/* Expanded body */}
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      key="content"
-                      id={`service-body-${key}`}
-                      aria-labelledby={`service-hdr-${key}`}
-                      role="region"
-                      initial={reduce ? false : { height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={reduce ? {} : { height: 0, opacity: 0 }}
-                      transition={{ duration: 0.35, ease }}
-                      style={{ overflow: 'hidden' }}
-                    >
-                      <p style={{
-                        fontFamily: 'var(--font-sans)',
-                        fontSize: '0.95rem',
-                        color: 'var(--smoke)',
-                        lineHeight: 1.75,
-                        padding: '1rem 0 1.5rem 3.5rem',
-                        maxWidth: '56ch',
-                      }}>
-                        {t(`services.${key}_desc`)}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            );
-          })}
+          <div className="services-rows">
+            {SERVICES.map((service, index) => {
+              const isOpen = open === service.key;
+              return (
+                <motion.article key={service.key} className="service-editorial-row" data-open={isOpen}
+                  initial={reduce ? false : { opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }}
+                  transition={{ duration: .65, delay: reduce ? 0 : (index % 3) * .055, ease }}
+                  onMouseEnter={() => setPreview(service.key)}>
+                  <h3>
+                    <button type="button" className="service-trigger" id={`service-hdr-${service.key}`}
+                      aria-expanded={isOpen} aria-controls={`service-body-${service.key}`}
+                      onFocus={() => setPreview(service.key)}
+                      onClick={() => { setOpen(isOpen ? null : service.key); setPreview(service.key); }}>
+                      <span className="service-index">{String(index + 1).padStart(2, '0')}</span>
+                      <span className="service-name">{t(`services.${service.key}_title`)}</span>
+                      <span className="service-toggle"><Plus size={20} aria-hidden="true" /></span>
+                    </button>
+                  </h3>
+                  <motion.div id={`service-body-${service.key}`} role="region" aria-labelledby={`service-hdr-${service.key}`}
+                    inert={!isOpen} aria-hidden={!isOpen} className="service-panel"
+                    initial={false} animate={{ height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0 }}
+                    transition={{ duration: reduce ? 0 : .4, ease }}>
+                      <div className="service-detail">
+                        <p>{t(`services.${service.key}_desc`)}</p>
+                        <div className="service-detail-bottom">
+                          <div className="service-tools">{service.tools.map(tool => <span key={tool}>{tool}</span>)}</div>
+                          <a href="#contact">{t('contact.title')}<ArrowUpRight size={16} aria-hidden="true" /></a>
+                        </div>
+                      </div>
+                  </motion.div>
+                </motion.article>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

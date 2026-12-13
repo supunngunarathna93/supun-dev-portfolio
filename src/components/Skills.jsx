@@ -1,5 +1,6 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef, useState } from 'react';
+import SectionTitle from './SectionTitle';
 
 const services = [
   {
@@ -34,8 +35,8 @@ const services = [
   },
   {
     icon: '🌍', number: '06', name: 'Multilingual Interfaces',
-    desc: 'Building apps and interfaces that speak multiple languages — English, Sinhala, and Tamil — for inclusive digital products.',
-    skills: ['react-i18next', 'Sinhala', 'Tamil', 'English', 'i18n'],
+    desc: 'Building apps and interfaces that speak multiple languages — English and Sinhala — for inclusive digital products.',
+    skills: ['react-i18next', 'Sinhala', 'English', 'i18n'],
     accent: '#00d4ff',
   },
 ];
@@ -129,7 +130,6 @@ function ServiceCard({ svc, index }) {
 
 export default function Skills() {
   const ref    = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-60px' });
 
   return (
     <section id="skills" ref={ref} style={{ padding: '9rem 0', position: 'relative', overflow: 'hidden' }}>
@@ -148,26 +148,25 @@ export default function Skills() {
       }} />
 
       <div className="section-container">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.65 }}
-        >
-          <span className="section-label" style={{ display: 'block', marginBottom: '1rem' }}>03 — What I Do</span>
-          <h2 style={{
+        {/* Header — words rise one by one (SectionTitle); old block fade removed.
+            NOTE: this component is not rendered by App.jsx — updated only so
+            its title animation matches the rest of the site if it is ever used. */}
+        <SectionTitle
+          title="Tools of the craft"
+          segments={[{ text: 'Tools of the ' }, { text: 'craft', className: 'grad-text' }]}
+          titleStyle={{
             fontFamily: "'Outfit', sans-serif",
             fontSize: 'clamp(2rem, 4.5vw, 3.4rem)',
             fontWeight: 800, letterSpacing: '-0.02em', marginBottom: '1rem',
-          }}>
-            Tools of the <span className="grad-text">craft</span>
-          </h2>
-          <p style={{
+          }}
+          subtitle="From Flutter apps to cinematic videos — here's what I bring to every project."
+          subtitleStyle={{
             color: 'var(--muted)', fontSize: '1rem',
             maxWidth: 520, lineHeight: 1.7, marginBottom: '3.5rem',
-          }}>
-            From Flutter apps to cinematic videos — here's what I bring to every project.
-          </p>
-        </motion.div>
+          }}
+          eyebrow={<span className="section-label" style={{ display: 'block', marginBottom: '1rem' }}>03 — What I Do</span>}
+          showRule={false}
+        />
 
         <div style={{
           display: 'grid',

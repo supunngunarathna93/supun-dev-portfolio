@@ -38,7 +38,21 @@
     "subtitle": "Raw footage vs. graded result — drag the handle to compare.",
     "badge_before": "RAW",
     "badge_after": "GRADED",
-    "tool_note": "Graded in DaVinci Resolve"
+    "tool_note": "Graded in DaVinci Resolve",
+    "eyebrow": "The finishing touch",
+    "intro": "One frame. Two treatments. Move the divider to see the difference.",
+    "original": "Original",
+    "split": "Split view",
+    "viewer": "Colour comparison",
+    "mode_label": "Comparison view",
+    "after_alt": "Portrait after colour grading",
+    "before_alt": "Original portrait before colour grading",
+    "drag": "Drag to compare",
+    "slider_label": "Amount of original image visible",
+    "slider_value": "{{value}}% original image visible",
+    "reset": "Reset to 50/50",
+    "caption": "Original footage / colour-graded finish",
+    "hint": "Drag the image or use the slider"
   },
   "workflow": {
     "title": "Workflow & tools",
@@ -85,12 +99,12 @@
   "about": {
     "title": "About",
     "headline": "I edit for the feeling, not just the frame.",
-    "bio1": "I'm Supun Gunarathna — a video editor and colorist based in Sri Lanka. My primary tools are DaVinci Resolve and Premiere Pro. I've been the editorial lead for production work at UVOCTECH, covering ceremonies, batch trips, and institutional media.",
-    "bio2": "Alongside post-production, I'm studying BSc Multimedia and Web Technology at the University of Vocational Technology, which is where my interest in web, mobile, and AI-assisted workflows comes from. Both sides of the craft inform each other.",
+    "bio1": "I'm Supun Gunarathna — a video editor and colorist based in Sri Lanka. My primary tools are DaVinci Resolve and Premiere Pro. I've been the editorial lead for production work at UOVT, covering ceremonies, batch trips, and institutional media.",
+    "bio2": "Alongside post-production, I'm studying B.Tech in Multimedia and Web Technology at the University of Vocational Technology, which is where my interest in web, mobile, and AI-assisted workflows comes from. Both sides of the craft inform each other.",
     "info_university": "University of Vocational Technology, Sri Lanka",
-    "info_degree": "B.tech in Multimedia and Web Technology",
+    "info_degree": "B.Tech in Multimedia and Web Technology",
     "info_focus": "Video Editing · Color Grading · Filmmaking",
-    "info_languages": "Sinhala · Tamil · English",
+    "info_languages": "Sinhala · English",
     "info_based": "Sri Lanka",
     "label_university": "University",
     "label_degree": "Degree",
@@ -98,7 +112,28 @@
     "label_languages": "Languages",
     "label_based": "Based",
     "view_cv": "View CV",
-    "download_cv": "Download CV"
+    "download_cv": "Download CV",
+    "cinema": {
+      "title": "About me",
+      "role": "Video editor & multimedia undergraduate",
+      "bio": "I'm Supun N Gunarathna, a video editor based in Sri Lanka. I study Multimedia and Web Technology at UOVT and lead videography and editing at Vividra Media Unit, shaping documentaries, event films and social content.",
+      "competencies": "Core competencies",
+      "skills": [
+        "Video editing & cinematic storytelling",
+        "Basic colour correction & grading",
+        "Documentary & multi-camera event edits",
+        "Motion graphics & audio finishing",
+        "Web, mobile & AI-assisted workflows"
+      ],
+      "education": "University degree",
+      "degree": "Multimedia and Web Technology",
+      "university": "University of Vocational Technology ? Undergraduate",
+      "production": "Production experience",
+      "lead": "Videography & Editing Pillar Head",
+      "dates": "UOVT Media Unit ? 2024?present",
+      "tools": "Tools of the craft",
+      "portrait_alt": "Supun N Gunarathna, video editor and multimedia undergraduate"
+    }
   },
   "contact": {
     "title": "Contact",
@@ -112,6 +147,27 @@
     "youtube": "YouTube",
     "instagram": "Instagram",
     "footer_built": "Built with React + Vite",
-    "footer_copy": "© 2026 Supun N Gunarathna"
+    "footer_copy": "© 2026 Supun N Gunarathna",
+    "form": {
+      "direct": "Email me directly",
+      "copy_email": "Copy email address",
+      "copy_failed": "Could not copy. Select the email address above to copy it manually.",
+      "enquiry": "Project enquiry",
+      "heading": "Tell me what you have in mind.",
+      "description": "A brief, a rough cut, or the start of an idea. Share a little about your project.",
+      "name": "Your name",
+      "email": "Email address",
+      "message": "About your project",
+      "name_hint": "How should I address you?",
+      "email_hint": "you@example.com",
+      "message_hint": "What are you making? Include your timeline and any references.",
+      "submit": "Create email draft",
+      "mail_note": "Opens your email app with a draft. Review it and press Send there.",
+      "draft_status": "Continue in your email app to send your message. If no app opened, use the email link or copy the address. Your details are still here.",
+      "back_top": "Back to top",
+      "error_name": "Please enter your name.",
+      "error_email": "Please enter a valid email address.",
+      "error_message": "Please write at least 10 characters about your project."
+    }
   }
 }

@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { List, X, DownloadSimple } from '@phosphor-icons/react';
+import { List, X, DownloadSimple, Sun, Moon } from '@phosphor-icons/react';
+import { useTheme } from '../ThemeContext';
 
 const LINKS = [
   { key: 'work',     href: '#work'      },
@@ -16,6 +17,8 @@ const ease = [0.16, 1, 0.3, 1];
 
 export default function Navbar() {
   const { t, i18n } = useTranslation();
+  const { theme, toggle } = useTheme() || { theme: 'dark', toggle: () => {} };
+  const isLightTheme = theme === 'light';
   const [scrolled, setScrolled]   = useState(false);
   const [open, setOpen]           = useState(false);
   const [active, setActive]       = useState('');
@@ -23,6 +26,14 @@ export default function Navbar() {
   // Scroll progress for the playhead indicator
   const { scrollYProgress } = useScroll();
   const scaleX = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
+
+  // `light` = the theme (drives all text/border colours, scrolled or not).
+  // `lightTop` = light AND at the top, sitting on the #F2F1EE hero.
+  // Once scrolled the nav is light glass in light mode, dark glass in
+  // dark mode — it was dark glass in both modes before, which broke the
+  // full light theme.
+  const light = isLightTheme;
+  const lightTop = isLightTheme && !scrolled;
 
   // Detect scroll for nav background
   useEffect(() => {
@@ -37,7 +48,7 @@ export default function Navbar() {
 
   // Active section via IntersectionObserver
   useEffect(() => {
-    const ids = ['hero', 'work', 'beforeafter', 'workflow', 'services', 'about', 'contact'];
+    const ids = ['hero', 'about', 'work', 'beforeafter', 'workflow', 'services', 'contact'];
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
@@ -77,13 +88,13 @@ export default function Navbar() {
           justifyContent: 'space-between',
           transition: 'padding 0.4s, background 0.4s, border-color 0.4s',
           background: scrolled
-            ? 'rgba(11, 11, 13, 0.82)'
-            : 'transparent',
+            ? (isLightTheme ? 'rgba(242, 241, 238, 0.88)' : 'rgba(11, 11, 13, 0.82)')
+            : (lightTop ? '#F2F1EE' : 'transparent'),
           backdropFilter: scrolled ? 'blur(20px) saturate(180%)' : 'none',
           WebkitBackdropFilter: scrolled ? 'blur(20px) saturate(180%)' : 'none',
           borderBottom: scrolled
-            ? '1px solid rgba(255,255,255,0.06)'
-            : '1px solid transparent',
+            ? (isLightTheme ? '1px solid rgba(16,16,20,0.10)' : '1px solid rgba(255,255,255,0.06)')
+            : (lightTop ? '1px solid rgba(16,16,20,0.10)' : '1px solid transparent'),
         }}
         aria-label="Main navigation"
       >
@@ -112,7 +123,7 @@ export default function Navbar() {
             fontFamily: 'var(--font-sans)',
             fontWeight: 700,
             fontSize: '0.95rem',
-            color: 'var(--bone)',
+            color: light ? '#101014' : 'var(--bone)',
             letterSpacing: '-0.01em',
           }}>Supun</span>
         </a>
@@ -130,10 +141,12 @@ export default function Navbar() {
                   href={href}
                   style={{
                     fontFamily: 'var(--font-sans)',
-                    fontSize: '0.85rem',
-                    fontWeight: isActive ? 600 : 400,
+                    fontSize: '0.72rem',
+                    letterSpacing: '0.14em',
+                    textTransform: 'uppercase',
+                    fontWeight: isActive ? 600 : 500,
                     textDecoration: 'none',
-                    color: isActive ? 'var(--amber)' : 'var(--smoke)',
+                    color: isActive ? (light ? '#9A7422' : 'var(--amber)') : (light ? 'rgba(16,16,20,0.62)' : 'var(--smoke)'),
                     padding: '0.4rem 0.9rem',
                     borderRadius: 'var(--r-sm)',
                     transition: 'color 0.18s, background 0.18s',
@@ -143,12 +156,12 @@ export default function Navbar() {
                   }}
                   onMouseEnter={(e) => {
                     if (!isActive) {
-                      e.target.style.color = 'var(--bone)';
+                      e.target.style.color = light ? '#101014' : 'var(--bone)';
                     }
                   }}
                   onMouseLeave={(e) => {
                     if (!isActive) {
-                      e.target.style.color = 'var(--smoke)';
+                      e.target.style.color = light ? 'rgba(16,16,20,0.62)' : 'var(--smoke)';
                     }
                   }}
                 >
@@ -159,7 +172,7 @@ export default function Navbar() {
           })}
 
           {/* Lang switcher */}
-          <li style={{ display: 'flex', gap: '0.15rem', marginLeft: '0.75rem', padding: '0.25rem 0.5rem', borderLeft: '1px solid var(--border)' }}>
+          <li style={{ display: 'flex', gap: '0.15rem', marginLeft: '0.75rem', padding: '0.25rem 0.5rem', borderLeft: light ? '1px solid rgba(16,16,20,0.14)' : '1px solid var(--border)' }}>
             {LANGS.map((lng) => (
               <button
                 key={lng}
@@ -171,7 +184,7 @@ export default function Navbar() {
                   textTransform: 'uppercase',
                   background: 'none',
                   border: 'none',
-                  color: i18n.language === lng ? 'var(--amber)' : 'var(--fog)',
+                  color: i18n.language === lng ? (light ? '#9A7422' : 'var(--amber)') : (light ? 'rgba(16,16,20,0.45)' : 'var(--fog)'),
                   cursor: 'pointer',
                   padding: '0.25rem 0.4rem',
                   borderRadius: 'var(--r-sm)',
@@ -186,6 +199,32 @@ export default function Navbar() {
             ))}
           </li>
 
+          {/* Theme toggle */}
+          <li style={{ marginLeft: '0.5rem', display: 'flex', alignItems: 'center' }}>
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={isLightTheme ? 'Switch to dark mode' : 'Switch to light mode'}
+              aria-pressed={isLightTheme}
+              title={isLightTheme ? 'Switch to dark mode' : 'Switch to light mode'}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 44,
+                height: 44,
+                minWidth: 44,
+                background: 'transparent',
+                border: light ? '1px solid rgba(16,16,20,0.2)' : '1px solid var(--border-2)',
+                borderRadius: 'var(--r-sm)',
+                color: light ? '#101014' : 'var(--bone)',
+                cursor: 'pointer',
+              }}
+            >
+              {isLightTheme ? <Moon size={17} /> : <Sun size={17} />}
+            </button>
+          </li>
+
           {/* CV CTA */}
           <li style={{ marginLeft: '0.5rem' }}>
             <a
@@ -198,8 +237,8 @@ export default function Navbar() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.4rem',
-                borderColor: 'var(--amber-border)',
-                color: 'var(--bone)',
+                borderColor: light ? 'rgba(16,16,20,0.35)' : 'var(--amber-border)',
+                color: light ? '#101014' : 'var(--bone)',
               }}
               title="Download Supun's CV"
             >
@@ -224,10 +263,10 @@ export default function Navbar() {
           aria-expanded={open}
           style={{
             display: 'none',
-            background: 'var(--surface-2)',
-            border: '1px solid var(--border)',
+            background: light ? '#FFFFFF' : 'var(--surface-2)',
+            border: light ? '1px solid rgba(16,16,20,0.16)' : '1px solid var(--border)',
             borderRadius: 'var(--r-sm)',
-            color: 'var(--bone)',
+            color: light ? '#101014' : 'var(--bone)',
             cursor: 'pointer',
             padding: '0.5rem',
             alignItems: 'center', justifyContent: 'center',
@@ -249,10 +288,10 @@ export default function Navbar() {
               position: 'fixed',
               top: '64px', left: '1rem', right: '1rem',
               zIndex: 'calc(var(--z-nav) - 1)',
-              background: 'rgba(17, 17, 20, 0.96)',
+              background: isLightTheme ? 'rgba(242, 241, 238, 0.97)' : 'rgba(17, 17, 20, 0.96)',
               backdropFilter: 'blur(24px)',
               WebkitBackdropFilter: 'blur(24px)',
-              border: '1px solid var(--border)',
+              border: isLightTheme ? '1px solid rgba(16,16,20,0.14)' : '1px solid var(--border)',
               borderRadius: 'var(--r-lg)',
               padding: '1.25rem',
               display: 'flex', flexDirection: 'column', gap: '0.25rem',
@@ -268,20 +307,20 @@ export default function Navbar() {
                   fontFamily: 'var(--font-sans)',
                   fontSize: '1rem',
                   fontWeight: 500,
-                  color: 'var(--bone)',
+                  color: isLightTheme ? '#101014' : 'var(--bone)',
                   textDecoration: 'none',
                   padding: '0.75rem 1rem',
                   borderRadius: 'var(--r-sm)',
                   transition: 'background 0.18s, color 0.18s',
                 }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--surface-3)'; e.currentTarget.style.color = 'var(--amber)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--bone)'; }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = isLightTheme ? 'rgba(16,16,20,0.06)' : 'var(--surface-3)'; e.currentTarget.style.color = isLightTheme ? '#9A7422' : 'var(--amber)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = isLightTheme ? '#101014' : 'var(--bone)'; }}
               >
                 {t(`nav.${key}`)}
               </a>
             ))}
 
-            <div style={{ display: 'flex', gap: '0.5rem', padding: '0.5rem 1rem', marginTop: '0.25rem', borderTop: '1px solid var(--border)' }}>
+            <div style={{ display: 'flex', gap: '0.5rem', padding: '0.5rem 1rem', marginTop: '0.25rem', borderTop: isLightTheme ? '1px solid rgba(16,16,20,0.14)' : '1px solid var(--border)' }}>
               {LANGS.map((lng) => (
                 <button
                   key={lng}
@@ -293,7 +332,7 @@ export default function Navbar() {
                     textTransform: 'uppercase',
                     background: i18n.language === lng ? 'var(--amber-glow)' : 'none',
                     border: i18n.language === lng ? '1px solid var(--amber-border)' : '1px solid transparent',
-                    color: i18n.language === lng ? 'var(--amber)' : 'var(--fog)',
+                    color: i18n.language === lng ? (light ? '#9A7422' : 'var(--amber)') : (light ? 'rgba(16,16,20,0.45)' : 'var(--fog)'),
                     cursor: 'pointer',
                     padding: '0.3rem 0.7rem',
                     borderRadius: 'var(--r-sm)',
@@ -304,6 +343,33 @@ export default function Navbar() {
                 </button>
               ))}
             </div>
+
+            <button
+              type="button"
+              onClick={() => { toggle(); }}
+              aria-label={isLightTheme ? 'Switch to dark mode' : 'Switch to light mode'}
+              aria-pressed={isLightTheme}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.5rem',
+                width: '100%',
+                minHeight: 44,
+                marginTop: '0.4rem',
+                background: 'transparent',
+                border: isLightTheme ? '1px solid rgba(16,16,20,0.25)' : '1px solid var(--border-2)',
+                borderRadius: 'var(--r-sm)',
+                color: isLightTheme ? '#101014' : 'var(--bone)',
+                fontFamily: 'var(--font-sans)',
+                fontSize: '0.9rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              {isLightTheme ? <Moon size={16} /> : <Sun size={16} />}
+              <span>{isLightTheme ? 'Dark mode' : 'Light mode'}</span>
+            </button>
 
             <a
               href="/Supun-Gunarathna-CV.pdf"
@@ -317,7 +383,8 @@ export default function Navbar() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '0.45rem',
-                borderColor: 'var(--amber-border)',
+                borderColor: isLightTheme ? 'rgba(16,16,20,0.35)' : 'var(--amber-border)',
+                color: isLightTheme ? '#101014' : 'var(--bone)',
               }}
             >
               <DownloadSimple size={15} weight="bold" style={{ color: 'var(--amber)' }} />

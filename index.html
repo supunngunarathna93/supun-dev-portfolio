@@ -2,6 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- No-flash theme: set data-theme before first paint. Saved choice wins,
+         else prefers-color-scheme, else dark. Mirrored in ThemeContext.jsx. -->
+    <script>
+      try {
+        var __t = localStorage.getItem('portfolio-theme');
+        if (__t !== 'light' && __t !== 'dark') {
+          __t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', __t);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Supun N Gunarathna — Senior Video Editor, Colorist, and Filmmaker based in Sri Lanka. DaVinci Resolve, Premiere Pro, and CapCut. Available for projects." />

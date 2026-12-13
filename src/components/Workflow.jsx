@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import SectionTitle from './SectionTitle';
 
 const ease = [0.16, 1, 0.3, 1];
 
@@ -21,7 +22,7 @@ function PremierIcon() {
     <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
       <rect width="36" height="36" rx="6" fill="rgba(212,168,67,0.08)" stroke="rgba(212,168,67,0.2)" strokeWidth="1"/>
       <text x="50%" y="54%" dominantBaseline="middle" textAnchor="middle"
-        style={{ fontFamily:'var(--font-mono)', fontSize:'0.9rem', fontWeight:600, fill:'var(--amber)' }}>
+        style={{ fontFamily:'var(--font-mono)', fontSize:'0.9rem', fontWeight:600, fill:'var(--amber-text)' }}>
         Pr
       </text>
     </svg>
@@ -33,7 +34,7 @@ function CapCutIcon() {
     <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
       <rect width="36" height="36" rx="6" fill="rgba(212,168,67,0.08)" stroke="rgba(212,168,67,0.2)" strokeWidth="1"/>
       <text x="50%" y="54%" dominantBaseline="middle" textAnchor="middle"
-        style={{ fontFamily:'var(--font-mono)', fontSize:'0.7rem', fontWeight:600, fill:'var(--amber)' }}>
+        style={{ fontFamily:'var(--font-mono)', fontSize:'0.7rem', fontWeight:600, fill:'var(--amber-text)' }}>
         CC
       </text>
     </svg>
@@ -124,32 +125,26 @@ export default function Workflow() {
   return (
     <section id="workflow">
       <div className="container" ref={ref}>
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease }}
-          style={{ marginBottom: '3rem' }}
-        >
-          <h2 style={{
+        <SectionTitle
+          title={t('workflow.title')}
+          titleStyle={{
             fontFamily: 'var(--font-sans)',
             fontSize: 'clamp(1.8rem, 4.5vw, 3rem)',
             fontWeight: 800,
             letterSpacing: '-0.03em',
             color: 'var(--bone)',
             marginBottom: '0.6rem',
-          }}>
-            {t('workflow.title')}
-          </h2>
-          <p style={{
+          }}
+          subtitle={t('workflow.subtitle')}
+          subtitleStyle={{
             fontFamily: 'var(--font-sans)',
             fontSize: '0.95rem',
             color: 'var(--smoke)',
             maxWidth: '44ch',
             lineHeight: 1.7,
-          }}>
-            {t('workflow.subtitle')}
-          </p>
-        </motion.div>
+          }}
+          wrapperStyle={{ marginBottom: '3rem' }}
+        />
 
         {/* Bento — 3 equal cells on desktop, stacked on mobile */}
         <div className="workflow-grid">

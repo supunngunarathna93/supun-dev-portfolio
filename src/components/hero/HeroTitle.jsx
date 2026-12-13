@@ -1,167 +1,70 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, DownloadSimple } from '@phosphor-icons/react';
+import { ArrowDown, DownloadSimple } from '@phosphor-icons/react';
+import HeroName from './HeroName';
 
 const ease = [0.16, 1, 0.3, 1];
 
+// ArtCraft structure, adapted to a video editor:
+// mono eyebrow → huge wordmark (name) → concise H1 → one short subtext
+// → black primary + outlined secondary CTA → mono microcopy → plain link line.
 export default function HeroTitle() {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
 
   const fade = (delay = 0) => ({
-    initial: reduce ? false : { opacity: 0, y: 22 },
+    initial: reduce ? false : { opacity: 0, y: 18 },
     animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.75, delay, ease },
+    transition: { duration: 0.7, delay, ease },
   });
 
   return (
-    <div
-      className="hero-title-wrap"
-    >
-      {/* ── Subtitle Eyebrow ── */}
-      <motion.div
-        {...fade(0.15)}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '0.65rem',
-          marginBottom: '1rem',
-        }}
-      >
-        <span
-          style={{
-            width: 20,
-            height: 1,
-            background: 'var(--amber, #D4A843)',
-          }}
-        />
-        <span
-          style={{
-            fontFamily: 'var(--font-mono, monospace)',
-            fontSize: '0.75rem',
-            letterSpacing: '0.22em',
-            color: 'var(--smoke, #A09FA8)',
-            textTransform: 'uppercase',
-            fontWeight: 500,
-          }}
-        >
-          HELLO, I'M
-        </span>
-      </motion.div>
-
-      {/* ── Name (Two lines in elegant DM Serif Display) ── */}
-      <motion.h1
-        {...fade(0.25)}
-        style={{
-          fontFamily: 'var(--font-display, Georgia, serif)',
-          fontSize: 'clamp(2.75rem, 6vw, 5.25rem)',
-          fontWeight: 400,
-          lineHeight: 1.04,
-          letterSpacing: '-0.015em',
-          color: 'var(--bone, #E8E6DF)',
-          marginBottom: '1rem',
-          textWrap: 'balance',
-        }}
-      >
-        Supun<br />Gunarathna
-      </motion.h1>
-
-      {/* ── Role Line (Small tracked caps in Amber) ── */}
-      <motion.div
-        {...fade(0.35)}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '0.6rem',
-          marginBottom: '1.25rem',
-        }}
-      >
-        <span
-          style={{
-            fontFamily: 'var(--font-mono, monospace)',
-            fontSize: 'clamp(0.72rem, 1.2vw, 0.82rem)',
-            letterSpacing: '0.16em',
-            color: 'var(--amber, #D4A843)',
-            fontWeight: 600,
-            textTransform: 'uppercase',
-          }}
-        >
-          VIDEO EDITOR &amp; VISUAL CREATOR
-        </span>
-      </motion.div>
-
-      {/* ── Intro Bio Paragraph ── */}
-      <motion.p
-        {...fade(0.42)}
-        style={{
-          fontFamily: 'var(--font-sans, system-ui)',
-          fontSize: 'clamp(0.9375rem, 1.3vw, 1.0625rem)',
-          lineHeight: 1.68,
-          color: 'var(--smoke, #A09FA8)',
-          maxWidth: '44ch',
-          marginBottom: '1.75rem',
-        }}
-      >
-        Crafting cinematic narratives across documentaries, high-impact event productions, and short-form edits. Obsessed with rhythm, color fidelity, and the emotional weight of every cut.
+    <div className="hero-artcraft-copy">
+      {/* Mono eyebrow */}
+      <motion.p {...fade(0.05)} className="hero-eyebrow">
+        01 — Portfolio&nbsp;&nbsp;·&nbsp;&nbsp;Supun Gunarathna
       </motion.p>
 
-      {/* ── Signature Line ── */}
-      <motion.div
-        {...fade(0.5)}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '1rem',
-          marginBottom: '2rem',
-        }}
-      >
-        <img
-          src="/signature.svg"
-          alt="Supun Gunarathna signature"
-          style={{
-            height: '46px',
-            width: 'auto',
-            filter: 'brightness(0) invert(0.8) sepia(0.6) saturate(3) hue-rotate(5deg)',
-            opacity: 0.9,
-          }}
-        />
-        <div style={{ height: 1, width: 40, background: 'var(--border)' }} />
-      </motion.div>
+      {/* Wordmark — the name, huge extra-bold geometric sans */}
+      <HeroName />
 
-      {/* ── Action Buttons ── */}
-      <motion.div
-        {...fade(0.58)}
-        className="hero-cta-group"
-      >
-        <a
-          href="/Supun-Gunarathna-CV.pdf"
-          download="Supun-Gunarathna-CV.pdf"
-          className="btn btn-primary"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.55rem',
-            boxShadow: '0 8px 24px var(--amber-glow)',
-            textDecoration: 'none',
-          }}
-        >
-          <DownloadSimple size={16} weight="bold" />
+      {/* Concise headline */}
+      <motion.h1 {...fade(0.2)} className="hero-headline">
+        Every cut <em>tells the story.</em>
+      </motion.h1>
+
+      {/* Role line */}
+      <motion.p {...fade(0.26)} className="hero-role">
+        {t('hero.role')}
+      </motion.p>
+
+      {/* One short subtext */}
+      <motion.p {...fade(0.32)} className="hero-subtext">
+        {t('hero.tagline')}
+      </motion.p>
+
+      {/* CTAs — 48px, mono uppercase */}
+      <motion.div {...fade(0.4)} className="hero-artcraft-ctas">
+        <a href="/Supun-Gunarathna-CV.pdf" download="Supun-Gunarathna-CV.pdf" className="hero-btn hero-btn-primary">
+          <DownloadSimple size={15} weight="bold" />
           <span>{t('hero.cta_cv', 'Download CV')}</span>
         </a>
-
-        <a
-          href="#contact"
-          className="btn btn-ghost"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.45rem',
-          }}
-        >
+        <a href="#contact" className="hero-btn hero-btn-secondary">
           <span>{t('hero.cta_secondary', 'Get in Touch')}</span>
-          <ArrowUpRight size={15} />
         </a>
       </motion.div>
+
+      {/* Mono microcopy */}
+      <motion.p {...fade(0.48)} className="hero-microcopy">
+        {t('hero.available')} · Sri Lanka · DaVinci Resolve / Premiere Pro / CapCut
+      </motion.p>
+
+      {/* Plain-sentence link line */}
+      <motion.p {...fade(0.54)} className="hero-worklink">
+        <a href="#work">
+          See selected work <ArrowDown size={13} weight="bold" />
+        </a>
+      </motion.p>
     </div>
   );
 }

@@ -1,206 +1,48 @@
-import { useState, useEffect } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import HeroSpirals from './hero/HeroSpirals';
 import HeroTitle from './hero/HeroTitle';
-import HeroPortrait from './hero/HeroPortrait';
-import HeroSideLabels from './hero/HeroSideLabels';
-
-const ease = [0.16, 1, 0.3, 1];
-
-// Giant display backdrop words cycling through editing & motion disciplines
-const TYPING_WORDS = ['EDITOR', 'COLORIST', 'MOTION', 'FILMMAKER'];
+import HeroLogoStrip from './hero/HeroLogoStrip';
 
 export default function Hero() {
   const reduce = useReducedMotion();
-  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
+  const sectionRef = useRef(null);
 
-  // Typewriter effect for giant backdrop text behind the portrait
-  const [wordIndex, setWordIndex] = useState(0);
-  const [subIndex, setSubIndex] = useState(TYPING_WORDS[0].length);
-  const [isDeleting, setIsDeleting] = useState(false);
-
+  // Hero scroll parallax/fade — desktop only, off for reduced motion.
+  const [wide, setWide] = useState(false);
   useEffect(() => {
-    if (reduce) return;
-
-    const currentWord = TYPING_WORDS[wordIndex];
-
-    if (!isDeleting && subIndex === currentWord.length) {
-      // Hold completed word for ~2.3 seconds
-      const timeout = setTimeout(() => setIsDeleting(true), 2300);
-      return () => clearTimeout(timeout);
-    }
-
-    if (isDeleting && subIndex === 0) {
-      // Word fully erased, brief 350ms breath before typing next discipline
-      const timeout = setTimeout(() => {
-        setIsDeleting(false);
-        setWordIndex((prev) => (prev + 1) % TYPING_WORDS.length);
-      }, 350);
-      return () => clearTimeout(timeout);
-    }
-
-    const speed = isDeleting ? 65 : 125;
-    const timeout = setTimeout(() => {
-      setSubIndex((prev) => prev + (isDeleting ? -1 : 1));
-    }, speed);
-
-    return () => clearTimeout(timeout);
-  }, [subIndex, isDeleting, wordIndex, reduce]);
-
-  // Subtle desktop mouse parallax listener (normalized -0.5 to 0.5)
-  useEffect(() => {
-    if (reduce || typeof window === 'undefined') return;
-
-    let rafId = null;
-    const onMouseMove = (e) => {
-      if (window.innerWidth < 1024) return;
-      if (rafId) return;
-
-      rafId = requestAnimationFrame(() => {
-        const nx = (e.clientX / window.innerWidth) - 0.5;
-        const ny = (e.clientY / window.innerHeight) - 0.5;
-        setMouseOffset({ x: nx, y: ny });
-        rafId = null;
-      });
-    };
-
-    window.addEventListener('mousemove', onMouseMove, { passive: true });
-    return () => {
-      window.removeEventListener('mousemove', onMouseMove);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, [reduce]);
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setWide(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  // Recede into the next scene as the About portrait rises into view.
+  const parallaxY = useTransform(scrollYProgress, [0, 0.8], [0, 90]);
+  const scale = useTransform(scrollYProgress, [0, 0.15, 0.8], [1, 1, 0.82]);
+  const fade = useTransform(scrollYProgress, [0, 0.2, 0.8], [1, 1, 0]);
+  const parallaxStyle = wide && !reduce ? { y: parallaxY, scale, opacity: fade } : undefined;
 
   return (
-    <section
-      id="hero"
-      style={{
-        position: 'relative',
-        minHeight: '100dvh',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        overflow: 'hidden',
-        paddingTop: 'clamp(80px, 12vh, 110px)',
-        paddingBottom: 'clamp(40px, 6vh, 70px)',
-        background: 'var(--ink, #0B0B0D)',
-      }}
-    >
-      {/* ── Subtle warm ambient glow in center ── */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          top: '30%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          width: 'clamp(500px, 70vw, 1000px)',
-          height: 'clamp(500px, 70vw, 1000px)',
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(212, 168, 67, 0.06) 0%, rgba(11, 11, 13, 0) 70%)',
-          pointerEvents: 'none',
-          zIndex: 0,
-        }}
-      />
+    <section id="hero" className="hero-artcraft" ref={sectionRef}>
+      <HeroSpirals />
 
-      {/* ── Full-Screen Kinetic Backdrop behind the entire hero section ── */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          overflow: 'hidden',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1,
-          pointerEvents: 'none',
-          userSelect: 'none',
-        }}
-      >
-        <motion.div
-          initial={reduce ? false : { opacity: 0, scale: 0.94 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, delay: 0.05, ease }}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            textAlign: 'center',
-            transform: `translate3d(${mouseOffset.x * -16}px, ${mouseOffset.y * -10}px, 0)`,
-            transition: 'transform 0.18s ease-out',
-            willChange: 'transform',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          <span className="hero-giant-word">
-            {reduce ? 'EDITOR' : TYPING_WORDS[wordIndex].substring(0, subIndex)}
-          </span>
-        </motion.div>
-      </div>
-
-      {/* ── Vertical Edge Labels (Editorial side notes) ── */}
-      <HeroSideLabels />
-
-      {/* ── Main Content Container: Split 2-Column Layout ── */}
-      <div
-        className="container hero-container"
-        style={{
-          position: 'relative',
-          zIndex: 3,
-          margin: '0 auto',
-        }}
-      >
-        {/* Left Column: Heading, Bio, Signature, Action Buttons */}
+      <motion.div className="container hero-artcraft-inner" style={parallaxStyle}>
         <HeroTitle />
+        <HeroLogoStrip />
+      </motion.div>
 
-        {/* Right Column: Layered Cutout Portrait with Floating App Tiles & Rotating Badge */}
-        <div className="hero-portrait-col">
-          <HeroPortrait mouseOffset={mouseOffset} />
-        </div>
-      </div>
-
-      {/* ── Responsive CSS ── */}
-      <style>{`
-        @media (max-width: 960px) {
-          .hero-container {
-            grid-template-columns: 1fr !important;
-            gap: 3rem !important;
-            text-align: center;
-          }
-          .hero-container > div:first-child {
-            align-items: center !important;
-            text-align: center;
-            margin: 0 auto;
-          }
-          .hero-container > div:first-child h1 {
-            text-align: center;
-          }
-          .hero-container > div:first-child p {
-            text-align: center;
-            margin-left: auto;
-            margin-right: auto;
-          }
-          .hero-container > div:first-child > div {
-            justify-content: center !important;
-          }
-        }
-
-        @media (max-width: 640px) {
-          #hero {
-            padding-top: 85px !important;
-            padding-bottom: 40px !important;
-          }
-          .hero-container {
-            gap: 2.25rem !important;
-          }
-        }
-      `}</style>
+      {/* ── Scroll cue ── */}
+      <a href="#about" className="hero-scroll-cue" aria-label="Scroll down to about me">
+        <span>Scroll</span>
+        <span className="hero-scroll-line" aria-hidden="true">
+          <span className="hero-scroll-dot" aria-hidden="true" />
+        </span>
+      </a>
     </section>
   );
 }
