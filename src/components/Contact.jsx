@@ -1,381 +1,123 @@
-import { useRef, useState } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
+﻿import { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { EnvelopeSimple, WhatsappLogo, LinkedinLogo, YoutubeLogo, InstagramLogo, Check } from '@phosphor-icons/react';
-
-const ease = [0.16, 1, 0.3, 1];
+import { ArrowUpRight, ArrowUp, CopySimple, Check, WhatsappLogo, LinkedinLogo } from '@phosphor-icons/react';
+import SectionTitle from './SectionTitle';
+import './contact.css';
 
 const EMAIL = 'supunngunarathna3@gmail.com';
-
 const SOCIALS = [
-  {
-    key: 'whatsapp',
-    icon: WhatsappLogo,
-    href: 'https://wa.me/+94721133698',
-    handle: '+94721133698',
-  },
-  {
-    key: 'linkedin',
-    icon: LinkedinLogo,
-    href: 'https://linkedin.com/in/supun-n-gunarathna-70ab43320',
-    handle: 'Supun N Gunarathna',
-  }
-
+  { key: 'whatsapp', icon: WhatsappLogo, href: 'https://wa.me/94721133698', handle: '+94 72 113 3698' },
+  { key: 'linkedin', icon: LinkedinLogo, href: 'https://linkedin.com/in/supun-n-gunarathna-70ab43320', handle: 'Supun N Gunarathna' },
 ];
 
 export default function Contact() {
   const { t } = useTranslation();
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-60px' });
   const reduce = useReducedMotion();
-  const [copied, setCopied] = useState(false);
-  const [formState, setFormState] = useState({ name: '', email: '', message: '' });
-  const [formError, setFormError] = useState({});
-  const [submitted, setSubmitted] = useState(false);
-
-  const copy = () => {
-    navigator.clipboard.writeText(EMAIL);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  const timer = useRef(null);
+  const form = useRef(null);
+  const [copyState, setCopyState] = useState('idle');
+  const [values, setValues] = useState({ name: '', email: '', message: '' });
+  const [errors, setErrors] = useState({});
+  const [draftOpened, setDraftOpened] = useState(false);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopyState('copied');
+    } catch {
+      setCopyState('failed');
+    }
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopyState('idle'), 4000);
   };
-
-  const validate = () => {
-    const errs = {};
-    if (!formState.name.trim()) errs.name = 'Name is required';
-    if (!formState.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formState.email)) errs.email = 'Valid email required';
-    if (!formState.message.trim() || formState.message.length < 10) errs.message = 'Message must be at least 10 characters';
-    return errs;
+  const edit = event => {
+    const { name, value } = event.target;
+    setValues(previous => ({ ...previous, [name]: value }));
+    setErrors(previous => ({ ...previous, [name]: undefined }));
+    setDraftOpened(false);
   };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const errs = validate();
-    if (Object.keys(errs).length > 0) { setFormError(errs); return; }
-    setFormError({});
-    // Opens email client with pre-filled content — replace with real form handler if needed
-    const subject = encodeURIComponent(`Portfolio inquiry from ${formState.name}`);
-    const body = encodeURIComponent(formState.message);
-    window.open(`mailto:${EMAIL}?subject=${subject}&body=${body}`, '_self');
-    setSubmitted(true);
+  const submit = event => {
+    event.preventDefault();
+    const next = {};
+    if (!values.name.trim()) next.name = t('contact.form.error_name');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) next.email = t('contact.form.error_email');
+    if (values.message.trim().length < 10) next.message = t('contact.form.error_message');
+    setErrors(next);
+    if (Object.keys(next).length) {
+      form.current.elements.namedItem(Object.keys(next)[0])?.focus();
+      return;
+    }
+    const subject = encodeURIComponent(`Portfolio inquiry from ${values.name.trim()}`);
+    const body = encodeURIComponent(`Hi Supun,\n\n${values.message.trim()}\n\n${values.name.trim()}\n${values.email.trim()}`);
+    window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+    setDraftOpened(true);
   };
-
-  const inputStyle = (field) => ({
-    width: '100%',
-    fontFamily: 'var(--font-sans)',
-    fontSize: '1rem',
-    color: 'var(--bone)',
-    background: 'var(--surface-2)',
-    border: `1px solid ${formError[field] ? 'rgba(232,64,64,0.6)' : 'var(--border)'}`,
-    borderRadius: 'var(--r-sm)',
-    padding: '0.75rem 1rem',
-    outline: 'none',
-    transition: 'border-color var(--t-fast)',
-    display: 'block',
-  });
 
   return (
-    <section id="contact" style={{ position: 'relative' }}>
-      {/* Ambient */}
-      <div aria-hidden="true" style={{
-        position: 'absolute', top: '10%', left: '50%',
-        transform: 'translateX(-50%)',
-        width: 700, height: 500,
-        background: 'radial-gradient(ellipse, rgba(212,168,67,0.06) 0%, transparent 65%)',
-        filter: 'blur(80px)',
-        pointerEvents: 'none', borderRadius: '50%',
-      }} />
-
-      <div className="container" ref={ref}>
-        {/* Giant editorial headline */}
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 32 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.75, ease }}
-          style={{ marginBottom: '4rem', maxWidth: 900 }}
-        >
-          <h2 style={{
-            fontFamily: 'var(--font-display)',
-            fontSize: 'clamp(2.5rem, 7vw, 6rem)',
-            fontWeight: 400,
-            lineHeight: 1.02,
-            letterSpacing: '-0.01em',
-            color: 'var(--bone)',
-            marginBottom: '1.25rem',
-          }}>
-            {t('contact.headline')}
-          </h2>
-          <p style={{
-            fontFamily: 'var(--font-sans)',
-            fontSize: '1rem',
-            color: 'var(--smoke)',
-            maxWidth: '44ch',
-            lineHeight: 1.75,
-          }}>
-            {t('contact.subtitle')}
-          </p>
-        </motion.div>
-
-        {/* Two-col: form left, links right */}
-        <div className="contact-grid">
-
-          {/* Contact form */}
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.1, ease }}
-          >
-            {submitted ? (
-              <div style={{
-                padding: '2rem',
-                background: 'var(--amber-glow)',
-                border: '1px solid var(--amber-border)',
-                borderRadius: 'var(--r-lg)',
-                display: 'flex', alignItems: 'center', gap: '0.75rem',
-              }}>
-                <Check size={20} style={{ color: 'var(--amber)', flexShrink: 0 }} />
-                <p style={{ fontFamily: 'var(--font-sans)', fontSize: '0.95rem', color: 'var(--bone)' }}>
-                  Your email client has opened with a pre-filled message. Thank you!
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-                {/* Name */}
-                <div>
-                  <label htmlFor="contact-name" style={{
-                    display: 'block',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.62rem',
-                    letterSpacing: '0.15em',
-                    textTransform: 'uppercase',
-                    color: 'var(--fog)',
-                    marginBottom: '0.4rem',
-                  }}>Name</label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    name="name"
-                    autoComplete="name"
-                    value={formState.name}
-                    onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                    style={inputStyle('name')}
-                    aria-describedby={formError.name ? 'err-name' : undefined}
-                    aria-invalid={!!formError.name}
-                    onFocus={(e) => { e.target.style.borderColor = 'var(--amber-border-strong)'; }}
-                    onBlur={(e) => { e.target.style.borderColor = formError.name ? 'rgba(232,64,64,0.6)' : 'var(--border)'; }}
-                  />
-                  {formError.name && (
-                    <span id="err-name" role="alert" style={{
-                      fontFamily: 'var(--font-sans)', fontSize: '0.78rem',
-                      color: '#E84040', marginTop: '0.3rem', display: 'block',
-                    }}>{formError.name}</span>
-                  )}
-                </div>
-
-                {/* Email */}
-                <div>
-                  <label htmlFor="contact-email" style={{
-                    display: 'block',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.62rem',
-                    letterSpacing: '0.15em',
-                    textTransform: 'uppercase',
-                    color: 'var(--fog)',
-                    marginBottom: '0.4rem',
-                  }}>Email</label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    name="email"
-                    autoComplete="email"
-                    value={formState.email}
-                    onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                    style={inputStyle('email')}
-                    aria-describedby={formError.email ? 'err-email' : undefined}
-                    aria-invalid={!!formError.email}
-                    onFocus={(e) => { e.target.style.borderColor = 'var(--amber-border-strong)'; }}
-                    onBlur={(e) => { e.target.style.borderColor = formError.email ? 'rgba(232,64,64,0.6)' : 'var(--border)'; }}
-                  />
-                  {formError.email && (
-                    <span id="err-email" role="alert" style={{
-                      fontFamily: 'var(--font-sans)', fontSize: '0.78rem',
-                      color: '#E84040', marginTop: '0.3rem', display: 'block',
-                    }}>{formError.email}</span>
-                  )}
-                </div>
-
-                {/* Message */}
-                <div>
-                  <label htmlFor="contact-message" style={{
-                    display: 'block',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.62rem',
-                    letterSpacing: '0.15em',
-                    textTransform: 'uppercase',
-                    color: 'var(--fog)',
-                    marginBottom: '0.4rem',
-                  }}>Message</label>
-                  <textarea
-                    id="contact-message"
-                    name="message"
-                    rows={5}
-                    value={formState.message}
-                    onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                    style={{ ...inputStyle('message'), resize: 'vertical', minHeight: 120 }}
-                    aria-describedby={formError.message ? 'err-message' : undefined}
-                    aria-invalid={!!formError.message}
-                    onFocus={(e) => { e.target.style.borderColor = 'var(--amber-border-strong)'; }}
-                    onBlur={(e) => { e.target.style.borderColor = formError.message ? 'rgba(232,64,64,0.6)' : 'var(--border)'; }}
-                  />
-                  {formError.message && (
-                    <span id="err-message" role="alert" style={{
-                      fontFamily: 'var(--font-sans)', fontSize: '0.78rem',
-                      color: '#E84040', marginTop: '0.3rem', display: 'block',
-                    }}>{formError.message}</span>
-                  )}
-                </div>
-
-                <button type="submit" className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>
-                  Send message
-                </button>
-              </form>
-            )}
-          </motion.div>
-
-          {/* Right — email + socials */}
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.2, ease }}
-            style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
-          >
-            {/* Email row */}
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '1rem',
-              padding: '1.1rem 1.25rem',
-              background: 'var(--surface-2)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--r-lg)',
-              flexWrap: 'wrap',
-            }}>
-              <div style={{
-                width: 38, height: 38,
-                borderRadius: 'var(--r-sm)',
-                background: 'var(--amber-glow)',
-                border: '1px solid var(--amber-border)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                flexShrink: 0,
-              }}>
-                <EnvelopeSimple size={17} style={{ color: 'var(--amber)' }} />
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--fog)', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '0.15rem' }}>
-                  {t('contact.email_label')}
-                </div>
-                <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.82rem', color: 'var(--bone)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {EMAIL}
-                </div>
-              </div>
-              <button
-                onClick={copy}
-                className="btn"
-                style={{
-                  padding: '0.4rem 0.9rem',
-                  fontSize: '0.78rem',
-                  background: copied ? 'var(--amber-glow)' : 'var(--surface-3)',
-                  color: copied ? 'var(--amber)' : 'var(--smoke)',
-                  border: `1px solid ${copied ? 'var(--amber-border)' : 'var(--border)'}`,
-                  flexShrink: 0,
-                }}
-                aria-live="polite"
-              >
-                {copied ? t('contact.copied') : t('contact.copy')}
+    <section id="contact" className="contact-studio" aria-label={t('contact.title')}>
+      <div className="container">
+        <div className="contact-topline">
+          <p className="contact-kicker"><span>07 /</span> {t('contact.title')}</p>
+          <span className="contact-availability"><i aria-hidden="true" />{t('hero.available')}</span>
+        </div>
+        <div className="contact-layout">
+          <div className="contact-invitation">
+            <SectionTitle title={t('contact.headline')} showRule={false}
+              titleStyle={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(2.7rem, 5.5vw, 5.6rem)', fontWeight: 400, lineHeight: 1.03, letterSpacing: '-.04em' }} />
+            <p className="contact-description">{t('contact.subtitle')}</p>
+            <div className="contact-email-block">
+              <span className="contact-small-label">{t('contact.form.direct')}</span>
+              <a className="contact-email-link" href={`mailto:${EMAIL}`}>{EMAIL}<ArrowUpRight size={22} aria-hidden="true" /></a>
+              <button type="button" className="contact-copy" onClick={copy}>
+                {copyState === 'copied' ? <Check size={15} /> : <CopySimple size={15} />}
+                {copyState === 'copied' ? t('contact.copied') : t('contact.form.copy_email')}
               </button>
+              <p className="contact-copy-status" role="status">{copyState === 'failed' ? t('contact.form.copy_failed') : copyState === 'copied' ? t('contact.copied') : ''}</p>
             </div>
+            <div className="contact-social-list">
+              {SOCIALS.map(({ key, icon: Icon, href, handle }) => (
+                <a href={href} key={key} target="_blank" rel="noopener noreferrer">
+                  <Icon size={21} weight="light" aria-hidden="true" />
+                  <span><strong>{t(`contact.${key}`)}</strong><small>{handle}</small></span>
+                  <ArrowUpRight className="contact-link-arrow" size={18} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </div>
 
-            {/* Social links */}
-            {SOCIALS.map((s, i) => {
-              const Icon = s.icon;
-              return (
-                <motion.a
-                  key={s.key}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  initial={reduce ? false : { opacity: 0, x: 16 }}
-                  animate={inView ? { opacity: 1, x: 0 } : {}}
-                  transition={{ duration: 0.45, delay: 0.25 + i * 0.07, ease }}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '1rem',
-                    padding: '0.9rem 1.25rem',
-                    background: 'var(--surface-2)',
-                    border: '1px solid var(--border)',
-                    borderRadius: 'var(--r-lg)',
-                    textDecoration: 'none',
-                    transition: 'border-color var(--t-fast), background var(--t-fast)',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = 'var(--amber-border)';
-                    e.currentTarget.style.background = 'var(--surface-3)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = 'var(--border)';
-                    e.currentTarget.style.background = 'var(--surface-2)';
-                  }}
-                  aria-label={`${t(`contact.${s.key}`)} — ${s.handle}`}
-                >
-                  <div style={{
-                    width: 36, height: 36,
-                    borderRadius: 'var(--r-sm)',
-                    background: 'var(--surface-3)',
-                    border: '1px solid var(--border)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    flexShrink: 0,
-                  }}>
-                    <Icon size={16} style={{ color: 'var(--smoke)' }} />
-                  </div>
-                  <div>
-                    <div style={{ fontFamily: 'var(--font-sans)', fontWeight: 600, fontSize: '0.88rem', color: 'var(--bone)', marginBottom: '0.1rem' }}>
-                      {t(`contact.${s.key}`)}
-                    </div>
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.65rem', color: 'var(--fog)' }}>
-                      {s.handle}
-                    </div>
-                  </div>
-                </motion.a>
-              );
-            })}
+          <motion.div className="contact-brief" initial={reduce ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .15 }} transition={{ duration: .7 }}>
+            <div className="contact-brief-header"><span className="contact-small-label">{t('contact.form.enquiry')}</span><ArrowUpRight size={22} aria-hidden="true" /></div>
+            <h3>{t('contact.form.heading')}</h3>
+            <p className="contact-brief-description">{t('contact.form.description')}</p>
+            <form ref={form} onSubmit={submit} noValidate>
+              {['name', 'email', 'message'].map((field, index) => (
+                <div className="contact-field" key={field}>
+                  <label htmlFor={`contact-${field}`}><span aria-hidden="true">0{index + 1}</span>{t(`contact.form.${field}`)}</label>
+                  {field === 'message' ? (
+                    <textarea id={`contact-${field}`} name={field} rows={4} required minLength={10} maxLength={3000} value={values[field]} onChange={edit}
+                      placeholder={t('contact.form.message_hint')} aria-invalid={!!errors[field]} aria-describedby={errors[field] ? `contact-error-${field}` : undefined} />
+                  ) : (
+                    <input id={`contact-${field}`} name={field} type={field === 'email' ? 'email' : 'text'} required maxLength={field === 'email' ? 254 : 100}
+                      autoComplete={field} value={values[field]} onChange={edit} placeholder={t(`contact.form.${field}_hint`)}
+                      aria-invalid={!!errors[field]} aria-describedby={errors[field] ? `contact-error-${field}` : undefined} />
+                  )}
+                  {errors[field] && <p className="contact-error" id={`contact-error-${field}`} role="alert">{errors[field]}</p>}
+                </div>
+              ))}
+              <button type="submit" className="contact-submit"><span>{t('contact.form.submit')}</span><ArrowUpRight size={20} /></button>
+              <p className="contact-mail-note">{t('contact.form.mail_note')}</p>
+              {draftOpened && <div className="contact-draft-status" role="status"><Check size={18} aria-hidden="true" /><p>{t('contact.form.draft_status')}</p></div>}
+            </form>
           </motion.div>
         </div>
-
-        {/* Footer */}
-        <div style={{
-          marginTop: '6rem',
-          paddingTop: '1.5rem',
-          borderTop: '1px solid var(--border)',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '0.75rem',
-        }}>
-          <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.82rem', color: 'var(--fog)' }}>
-            {t('contact.footer_copy')}
-          </span>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--fog)', letterSpacing: '0.06em' }}>
-            {t('contact.footer_built')}
-          </span>
-        </div>
+        <footer className="contact-footer">
+          <span>{t('contact.footer_copy')}</span>
+          <span>{t('about.info_based')} <span aria-hidden="true">/</span> {t('contact.footer_built')}</span>
+          <a href="#hero">{t('contact.form.back_top')}<ArrowUp size={14} /></a>
+        </footer>
       </div>
-
-      <style>{`
-        @media (max-width: 900px) {
-          .contact-grid { grid-template-columns: 1fr !important; gap: 3rem !important; }
-        }
-      `}</style>
     </section>
   );
 }

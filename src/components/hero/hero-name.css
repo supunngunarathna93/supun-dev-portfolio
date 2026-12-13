@@ -1,0 +1,6 @@
+.hero-name-row { display: block; position: relative; width: max-content; margin-inline: auto; white-space: nowrap; }
+.hero-name-letter { display: inline-block; position: relative; }
+.hero-name[data-forming="true"] .hero-name-letter { opacity: 0; will-change: transform, clip-path; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-name[data-forming="true"] .hero-name-letter { opacity: 1; will-change: auto; }
+}

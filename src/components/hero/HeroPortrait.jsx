@@ -1,56 +1,49 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import FloatingTiles from './FloatingTiles';
-import RotatingBadge from './RotatingBadge';
+import { useTranslation } from 'react-i18next';
 
-export default function HeroPortrait({ mouseOffset }) {
+// Portrait as an arch — NOT a square. The 1080×1080 cutout is a
+// full-body shot (head near the top), so a tall 4:5 arch with
+// object-fit: cover and a top-biased position keeps his head and
+// shoulders and crops only the legs below the knees. Warm paper
+// background and the caption row are kept underneath, adapted to
+// the arch (no card, no square frame).
+export default function HeroPortrait() {
   const reduce = useReducedMotion();
+  const { t } = useTranslation();
 
   return (
-    <div
-      className="hero-portrait-frame"
+    <motion.figure
+      className="hero-arch"
+      initial={reduce ? false : { opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
     >
-      {/* ── Cut-out Portrait with organic bottom fade ── */}
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 36 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-        style={{
-          position: 'relative',
-          width: '100%',
-          zIndex: 4,
-          maskImage: 'linear-gradient(to bottom, black 72%, transparent 99%)',
-          WebkitMaskImage: 'linear-gradient(to bottom, black 72%, transparent 99%)',
-          userSelect: 'none',
-          pointerEvents: 'none',
-        }}
-      >
+      <div className="hero-arch-frame">
         <picture>
           <source
             srcSet="/hero/supun-cutout-900.webp 900w, /hero/supun-cutout-1600.webp 1600w"
-            sizes="(max-width: 640px) 300px, (max-width: 1024px) 420px, 560px"
+            sizes="(max-width: 640px) 320px, (max-width: 1024px) 420px, 480px"
             type="image/webp"
           />
           <img
             src="/hero/supun-cutout.png"
-            alt="Supun Gunarathna — Senior Video Editor & Colorist"
+            alt="Supun Gunarathna — Video Editor & Colorist"
             width="1080"
             height="1080"
-            style={{
-              width: '100%',
-              height: 'auto',
-              display: 'block',
-              objectFit: 'contain',
-              filter: 'drop-shadow(0 20px 40px rgba(0, 0, 0, 0.6))',
-            }}
+            fetchPriority="high"
           />
         </picture>
-      </motion.div>
-
-      {/* ── Floating Software Tiles (Anchored to portrait frame) ── */}
-      <FloatingTiles mouseOffset={mouseOffset} />
-
-      {/* ── Circular Rotating Badge (Anchored near top-left of portrait) ── */}
-      <RotatingBadge />
-    </div>
+      </div>
+      <figcaption className="hero-arch-caption">
+        <span>
+          <strong>Supun Gunarathna</strong>
+          <span className="hero-arch-caption-role">Video Editor &amp; Colorist — Sri Lanka</span>
+        </span>
+        <span className="hero-arch-avail">
+          <span className="hero-arch-dot" aria-hidden="true" />
+          {t('hero.available')}
+        </span>
+      </figcaption>
+    </motion.figure>
   );
 }

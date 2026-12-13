@@ -8,6 +8,7 @@ import Services from './components/Services';
 import About from './components/About';
 import Contact from './components/Contact';
 import CustomCursor from './components/CustomCursor';
+import ScrollRail from './components/ScrollRail';
 
 export default function App() {
   return (
@@ -19,9 +20,12 @@ export default function App() {
 
       <CustomCursor />
       <Navbar />
+      <ScrollRail />
 
       <main id="main-content">
         <Hero />
+
+        <About />
 
         {/* NLE-inspired section divider */}
         <hr className="section-divider" />
@@ -39,10 +43,6 @@ export default function App() {
         <hr className="section-divider" />
 
         <Services />
-
-        <hr className="section-divider" />
-
-        <About />
 
         <hr className="section-divider" />
 

@@ -1,7 +1,9 @@
-import { useState, useRef } from 'react';
-import { motion, AnimatePresence, useInView, useReducedMotion } from 'framer-motion';
+import { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence, useInView, useReducedMotion, useAnimationControls } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Play, X, ArrowSquareOut } from '@phosphor-icons/react';
+import { Play, X } from '@phosphor-icons/react';
+import SectionTitle from './SectionTitle';
+import './projects-motion.css';
 
 const ease = [0.16, 1, 0.3, 1];
 
@@ -12,9 +14,9 @@ const CATEGORIES = ['all', 'event', 'social', 'documentary', 'motion'];
 const WORKS = [
   {
     id: 'bts-uovt-2026',
-    title: 'BTS — Opening Ceremony of HD STUDIO AND PROADCAST STUDIO of UOVT 2026',
+    title: 'BTS — Opening Ceremony of HD STUDIO AND BROADCAST STUDIO of UOVT 2026',
     client: 'University Of Vocational Technology',
-    role: 'Director / Editor',
+    role: 'Lead Editor',
     tools: ['Premiere Pro'],
     year: '2026',
     category: 'event',
@@ -27,7 +29,7 @@ const WORKS = [
   {
     id: 'hanthana-trip-2026',
     title: 'Hanthana Batch Trip',
-    client: 'UVOCTECH',
+    client: 'UOVT',
     role: 'Editor',
     tools: ['Premiere Pro'],
     year: '2026',
@@ -53,8 +55,8 @@ const WORKS = [
   {
     id: 'freshers-reveal-2026',
     title: 'Freshers 2026 Theme Reveal',
-    client: 'UVOCTECH',
-    role: 'Director / Editor / Colorist',
+    client: 'UOVT',
+    role: 'Editor / Colorist',
     tools: ['Premiere Pro', 'DaVinci Resolve'],
     year: '2026',
     category: 'motion',
@@ -66,8 +68,8 @@ const WORKS = [
   {
     id: 'freshers-aftermovie-2026',
     title: 'Freshers 2026 After Movie',
-    client: 'UVOCTECH',
-    role: 'Director / Editor / Colorist',
+    client: 'UOVT',
+    role: 'Editor / Colorist',
     tools: ['Premiere Pro', 'DaVinci Resolve'],
     year: '2026',
     category: 'event',
@@ -159,21 +161,57 @@ const WORKS = [
   },
 ];
 
-function WorkCard({ item, index, onPlay, t }) {
+function WorkCard({ item, onPlay, t }) {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-60px' });
   const reduce = useReducedMotion();
+  const controls = useAnimationControls();
   const [hovered, setHovered] = useState(false);
+
+  useEffect(() => {
+    const card = ref.current;
+    let observer;
+    let revealed = false;
+    const show = (immediate = false) => {
+      if (revealed) return;
+      revealed = true;
+      observer?.disconnect();
+      const grid = card.parentElement.getBoundingClientRect();
+      const offset = card.getBoundingClientRect().left - grid.left;
+      const delay = grid.width ? Math.max(0, offset / grid.width) * .18 : 0;
+      controls.start({ opacity: 1, y: 0, filter: 'blur(0px)', transition: {
+        duration: immediate ? 0 : .9, delay: immediate ? 0 : delay,
+        ease: [0.215, 0.61, 0.355, 1],
+      } });
+    };
+    const observe = () => {
+      if (revealed) return;
+      observer?.disconnect();
+      observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) show();
+      }, { rootMargin: `0px 0px -${window.innerHeight * .12}px 0px` });
+      observer.observe(card);
+    };
+    const focus = () => show(true);
+    if (reduce) show(true); else observe();
+    card.addEventListener('focus', focus);
+    window.addEventListener('resize', observe);
+    return () => {
+      observer?.disconnect(); controls.stop();
+      card.removeEventListener('focus', focus);
+      window.removeEventListener('resize', observe);
+    };
+  }, [controls, reduce]);
 
   return (
     <motion.article
       ref={ref}
-      initial={reduce ? false : { opacity: 0, y: 32 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.55, delay: index * 0.07, ease }}
-      className="card"
+      initial={reduce ? false : { opacity: 0, y: 28, filter: 'blur(8px)' }}
+      animate={controls}
+      className="card project-lineup-card"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
       style={{
         cursor: 'pointer',
         overflow: 'hidden',
@@ -182,8 +220,9 @@ function WorkCard({ item, index, onPlay, t }) {
       role="button"
       tabIndex={0}
       aria-label={`${item.title} — ${t('work.watch')}`}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onPlay(item); }}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPlay(item); } }}
     >
+      <span className="project-lineup-rule" aria-hidden="true" />
       {/* Thumbnail */}
       <div style={{
         position: 'relative',
@@ -199,8 +238,8 @@ function WorkCard({ item, index, onPlay, t }) {
             width: '100%', height: '100%',
             objectFit: 'cover',
             objectPosition: item.thumbPosition || 'center',
-            transition: 'transform 0.55s var(--ease-out-expo)',
-            transform: hovered ? 'scale(1.04)' : 'scale(1)',
+            transition: reduce ? 'none' : 'transform 0.5s ease-out',
+            transform: hovered && !reduce ? 'scale(1.03)' : 'scale(1)',
           }}
         />
 
@@ -219,7 +258,7 @@ function WorkCard({ item, index, onPlay, t }) {
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             boxShadow: '0 0 24px rgba(212,168,67,0.4)',
             transform: hovered ? 'scale(1)' : 'scale(0.7)',
-            transition: 'transform 0.3s var(--ease-out-expo)',
+            transition: reduce ? 'none' : 'transform 0.3s var(--ease-out-expo)',
           }}>
             <Play size={20} weight="fill" style={{ color: 'var(--ink)', marginLeft: 2 }} />
           </div>
@@ -320,14 +359,12 @@ export default function SelectedWork() {
   return (
     <section id="work" style={{ position: 'relative' }}>
       <div className="container" ref={ref}>
-        {/* Section header */}
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease }}
-          style={{ marginBottom: '2.5rem' }}
-        >
-          <h2 style={{
+        {/* Section header — words rise one by one (SectionTitle owns its
+            own in-view trigger; the old block fade is removed so the title
+            never fades in twice) */}
+        <SectionTitle
+          title={t('work.title')}
+          titleStyle={{
             fontFamily: 'var(--font-sans)',
             fontSize: 'clamp(2rem, 5vw, 3.5rem)',
             fontWeight: 800,
@@ -335,19 +372,17 @@ export default function SelectedWork() {
             lineHeight: 1.05,
             color: 'var(--bone)',
             marginBottom: '0.75rem',
-          }}>
-            {t('work.title')}
-          </h2>
-          <p style={{
+          }}
+          subtitle={t('work.subtitle')}
+          subtitleStyle={{
             fontFamily: 'var(--font-sans)',
             fontSize: '1rem',
             color: 'var(--smoke)',
             maxWidth: '46ch',
             lineHeight: 1.7,
-          }}>
-            {t('work.subtitle')}
-          </p>
-        </motion.div>
+          }}
+          wrapperStyle={{ marginBottom: '2.5rem' }}
+        />
 
         {/* Filter bar */}
         <motion.div
@@ -384,11 +419,10 @@ export default function SelectedWork() {
               gap: 'clamp(0.85rem, 2vw, 1.25rem)',
             }}
           >
-            {filtered.map((item, i) => (
+            {filtered.map((item) => (
               <WorkCard
                 key={item.id}
                 item={item}
-                index={i}
                 onPlay={openItem}
                 t={t}
               />
