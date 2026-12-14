@@ -48,7 +48,7 @@ export default function Navbar() {
 
   // Active section via IntersectionObserver
   useEffect(() => {
-    const ids = ['hero', 'about', 'work', 'beforeafter', 'workflow', 'stack', 'services', 'contact'];
+    const ids = ['hero', 'about', 'work', 'beforeafter', 'stack', 'services', 'contact'];
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });

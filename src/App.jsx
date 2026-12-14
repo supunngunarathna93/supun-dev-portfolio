@@ -3,7 +3,6 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import SelectedWork from './components/Projects';
 import BeforeAfter from './components/BeforeAfter';
-import Workflow from './components/Workflow';
 import Stack from './components/Stack';
 import Services from './components/Services';
 import About from './components/About';
@@ -36,10 +35,6 @@ export default function App() {
         <hr className="section-divider" />
 
         <BeforeAfter />
-
-        <hr className="section-divider" />
-
-        <Workflow />
 
         <hr className="section-divider" />
 
