@@ -159,6 +159,20 @@ const WORKS = [
     thumbPosition: 'center',
     videoLink: 'https://drive.google.com/file/d/1ysasYuJU18uT5-dTjxQ8f7kY7jGW1OPD/view?usp=drive_link',
   },
+  {
+    id: 'sithara-graduation-reel-2026',
+    title: 'Lenslyfe Photography - Graduation reel',
+    client: 'Lenslyfe Photography',
+    role: 'Editor / Colorist',
+    tools: ['DaVinci Resolve'],
+    year: '2026',
+    category: 'social',
+    timecode: '00:00:52:14',
+    thumb: '/projects/thumb-sithara-graduation.jpg',
+    thumbPosition: 'center',
+    videoLink: 'https://drive.google.com/file/d/1TtGkPUJH7TtwnBMcPtyA2w9S19RquzMU/view?usp=sharing',
+    featured: true,
+  },
 ];
 
 function WorkCard({ item, onPlay, t }) {
@@ -178,10 +192,12 @@ function WorkCard({ item, onPlay, t }) {
       const grid = card.parentElement.getBoundingClientRect();
       const offset = card.getBoundingClientRect().left - grid.left;
       const delay = grid.width ? Math.max(0, offset / grid.width) * .18 : 0;
-      controls.start({ opacity: 1, y: 0, filter: 'blur(0px)', transition: {
-        duration: immediate ? 0 : .9, delay: immediate ? 0 : delay,
-        ease: [0.215, 0.61, 0.355, 1],
-      } });
+      controls.start({
+        opacity: 1, y: 0, filter: 'blur(0px)', transition: {
+          duration: immediate ? 0 : .9, delay: immediate ? 0 : delay,
+          ease: [0.215, 0.61, 0.355, 1],
+        }
+      });
     };
     const observe = () => {
       if (revealed) return;

@@ -129,14 +129,16 @@ export default function Preloader() {
     };
   }, [active]);
 
-  // SMPTE Timecode Counter (24 fps) — writes straight to the DOM node via
-  // a ref so the tick never triggers a React re-render (was setState on
-  // every ~41ms frame, re-rendering the whole preloader incl. the SVG).
+  // SMPTE Timecode Counter (24 fps) + Render Progress % — writes straight to
+  // the DOM nodes via refs so the tick never triggers a React re-render.
   const timecodeRef = useRef(null);
+  const progressRef = useRef(null);
   useEffect(() => {
     if (!active) return;
 
     let frame = 0;
+    const startTime = performance.now();
+    const totalMs = (START_DELAY + DUR_1 + DUR_2 + DUR_3) * 1000;
     const interval = setInterval(() => {
       frame++;
       const ff = String(frame % 24).padStart(2, '0');
@@ -146,10 +148,17 @@ export default function Preloader() {
       if (timecodeRef.current) {
         timecodeRef.current.textContent = `01:${mm}:${ss}:${ff}`;
       }
+      if (progressRef.current) {
+        const elapsed = performance.now() - startTime;
+        const pct = reduceMotion
+          ? 100
+          : Math.min(100, Math.max(0, Math.round((elapsed / totalMs) * 100)));
+        progressRef.current.textContent = `${pct}%`;
+      }
     }, 1000 / 24);
 
     return () => clearInterval(interval);
-  }, [active]);
+  }, [active, reduceMotion]);
 
   // Continuous animation timeline coordinator
   useEffect(() => {
@@ -323,6 +332,127 @@ export default function Preloader() {
                 <path d={PATH_3} fill="var(--amber, #D4A843)" />
               </g>
             </svg>
+          </div>
+
+          {/* NLE Timeline Render Progress Bar */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'relative',
+              width: 'clamp(220px, 60vw, 340px)',
+              marginTop: '1.5rem',
+            }}
+          >
+            {/* Meta row: render label + live percentage */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: '0.55rem',
+                fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)',
+                fontSize: '0.625rem',
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                color: 'var(--smoke, #A09FA8)',
+              }}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                <span
+                  style={{
+                    width: 5,
+                    height: 5,
+                    borderRadius: '50%',
+                    background: 'var(--amber, #D4A843)',
+                    boxShadow: '0 0 6px var(--amber, #D4A843)',
+                  }}
+                />
+                RENDERING SEQUENCE
+              </span>
+              <span
+                ref={progressRef}
+                style={{ color: 'var(--amber-text, #D4A843)', fontWeight: 600 }}
+              >
+                {reduceMotion ? '100%' : '0%'}
+              </span>
+            </div>
+
+            {/* Timeline clip track */}
+            <div
+              style={{
+                position: 'relative',
+                height: 16,
+                borderRadius: 3,
+                background: 'var(--surface, #111114)',
+                border: '1px solid var(--border-2, rgba(255,255,255,0.12))',
+                overflow: 'visible',
+              }}
+            >
+              {/* Frame tick ruler */}
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  backgroundImage:
+                    'repeating-linear-gradient(90deg, var(--border-2, rgba(255,255,255,0.14)) 0 1px, transparent 1px 12px)',
+                  maskImage: 'linear-gradient(to bottom, black 0%, transparent 55%)',
+                  WebkitMaskImage: 'linear-gradient(to bottom, black 0%, transparent 55%)',
+                  pointerEvents: 'none',
+                }}
+              />
+
+              {/* Rendered clip fill */}
+              <motion.div
+                initial={reduceMotion ? { scaleX: 1 } : { scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{
+                  delay: reduceMotion ? 0 : START_DELAY,
+                  duration: reduceMotion ? 0 : DUR_1 + DUR_2 + DUR_3,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{
+                  position: 'absolute',
+                  inset: 2,
+                  borderRadius: 2,
+                  transformOrigin: 'left center',
+                  background:
+                    'linear-gradient(90deg, rgba(212,168,67,0.22) 0%, rgba(212,168,67,0.62) 100%)',
+                }}
+              />
+
+              {/* Playhead needle + cap */}
+              <motion.div
+                initial={reduceMotion ? { left: '100%' } : { left: '0%' }}
+                animate={{ left: '100%' }}
+                transition={{
+                  delay: reduceMotion ? 0 : START_DELAY,
+                  duration: reduceMotion ? 0 : DUR_1 + DUR_2 + DUR_3,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{
+                  position: 'absolute',
+                  top: -5,
+                  bottom: -3,
+                  width: 2,
+                  marginLeft: -1,
+                  background: 'var(--amber, #D4A843)',
+                  boxShadow: '0 0 8px rgba(212,168,67,0.65)',
+                }}
+              >
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: -2,
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    width: 8,
+                    height: 6,
+                    background: 'var(--amber, #D4A843)',
+                    clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                  }}
+                />
+              </motion.div>
+            </div>
           </div>
 
           {/* Discreet SMPTE timecode in bottom corner */}
