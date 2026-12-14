@@ -3,6 +3,7 @@
     "aria_label": "Loading Supun Gunarathna's portfolio"
   },
   "nav": {
+    "home": "Home",
     "work": "Work",
     "about": "About",
     "services": "Services",

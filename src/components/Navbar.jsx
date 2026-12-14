@@ -5,8 +5,9 @@ import { List, X, DownloadSimple, Sun, Moon } from '@phosphor-icons/react';
 import { useTheme } from '../ThemeContext';
 
 const LINKS = [
-  { key: 'work',     href: '#work'      },
+  { key: 'home',     href: '#hero'      },
   { key: 'about',    href: '#about'     },
+  { key: 'work',     href: '#work'      },
   { key: 'services', href: '#services'  },
   { key: 'contact',  href: '#contact'   },
 ];

@@ -90,8 +90,8 @@
 }
 
 .about-cinema-column .about-cinema-display {
-  font: 400 clamp(2.5rem, 4vw, 4rem)/1.1 var(--font-sans);
-  letter-spacing: -.04em;
+  font: 400 clamp(2.4rem, 3.8vw, 3.8rem)/1.08 var(--font-display);
+  letter-spacing: -.02em;
   color: var(--bone);
   margin: 0 0 .65rem;
 }
