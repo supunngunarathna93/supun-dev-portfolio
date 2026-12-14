@@ -1,4 +1,4 @@
-﻿.contact-studio { padding-bottom: 1.5rem; }
+.contact-studio { padding-bottom: 1.5rem; }
 .contact-topline { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 3rem; }
 .contact-kicker, .contact-availability, .contact-small-label { font: 500 .62rem/1.6 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--smoke); }
 .contact-kicker > span { color: var(--amber-text); margin-right: .7rem; }
@@ -17,7 +17,9 @@
 .contact-copy-status:empty { display: none; }
 .contact-social-list { margin-top: 1.5rem; }
 .contact-social-list > a { display: flex; align-items: center; gap: .9rem; color: var(--bone); padding: 1.2rem 0; border-bottom: 1px solid var(--border); text-decoration: none; }
-.contact-social-list > a > span { flex: 1; min-width: 0; }
+.contact-social-badge { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; background: var(--social-color); color: #FFFFFF; box-shadow: 0 6px 16px color-mix(in srgb, var(--social-color) 28%, transparent); transition: transform .25s var(--ease-out-expo), box-shadow .25s; }
+.contact-social-list > a:hover .contact-social-badge { transform: translateY(-2px) scale(1.06); box-shadow: 0 8px 20px color-mix(in srgb, var(--social-color) 40%, transparent); }
+.contact-social-list > a > span:not(.contact-social-badge) { flex: 1; min-width: 0; }
 .contact-social-list strong { display: block; font-size: .83rem; font-weight: 500; }
 .contact-social-list small { display: block; font: .6rem/1.6 var(--font-mono); color: var(--smoke); margin-top: .25rem; overflow-wrap: anywhere; }
 .contact-link-arrow { color: var(--smoke); transition: transform .25s, color .25s; }

@@ -48,7 +48,7 @@ export default function Navbar() {
 
   // Active section via IntersectionObserver
   useEffect(() => {
-    const ids = ['hero', 'about', 'work', 'beforeafter', 'workflow', 'services', 'contact'];
+    const ids = ['hero', 'about', 'work', 'beforeafter', 'workflow', 'stack', 'services', 'contact'];
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
@@ -85,7 +85,7 @@ export default function Navbar() {
           padding: scrolled ? '0.65rem 2rem' : '1rem 2rem',
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
+          justifyContent: 'flex-end',
           transition: 'padding 0.4s, background 0.4s, border-color 0.4s',
           background: scrolled
             ? (isLightTheme ? 'rgba(242, 241, 238, 0.88)' : 'rgba(11, 11, 13, 0.82)')
@@ -98,36 +98,6 @@ export default function Navbar() {
         }}
         aria-label="Main navigation"
       >
-        {/* Logo */}
-        <a
-          href="#hero"
-          style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.6rem' }}
-          aria-label="Supun N Gunarathna — home"
-        >
-          <div style={{
-            width: 32, height: 32,
-            borderRadius: 'var(--r-sm)',
-            background: 'var(--amber)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            flexShrink: 0,
-          }}>
-            <span style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.65rem',
-              fontWeight: 600,
-              color: 'var(--ink)',
-              letterSpacing: '0.02em',
-            }}>SG</span>
-          </div>
-          <span style={{
-            fontFamily: 'var(--font-sans)',
-            fontWeight: 700,
-            fontSize: '0.95rem',
-            color: light ? '#101014' : 'var(--bone)',
-            letterSpacing: '-0.01em',
-          }}>Supun</span>
-        </a>
-
         {/* Desktop links */}
         <ul
           style={{ display: 'flex', gap: '0.1rem', listStyle: 'none', alignItems: 'center' }}

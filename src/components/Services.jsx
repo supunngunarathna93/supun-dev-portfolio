@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { FilmStrip, Palette, DeviceMobile, Star, WaveformSlash, Lightning, Plus, ArrowUpRight } from '@phosphor-icons/react';
@@ -7,12 +7,12 @@ import './services.css';
 
 const ease = [.16, 1, .3, 1];
 const SERVICES = [
-  { key: 's1', icon: FilmStrip, tools: ['Premiere Pro', 'DaVinci Resolve'] },
-  { key: 's2', icon: Palette, tools: ['DaVinci Resolve'] },
-  { key: 's3', icon: DeviceMobile, tools: ['CapCut', 'Premiere Pro'] },
-  { key: 's4', icon: Star, tools: ['Premiere Pro', 'DaVinci Resolve'] },
-  { key: 's5', icon: Lightning, tools: ['After Effects', 'Fusion'] },
-  { key: 's6', icon: WaveformSlash, tools: ['Fairlight', 'Adobe Audition'] },
+  { key: 's1', icon: FilmStrip, color: '#D4A843', tools: ['Premiere Pro', 'DaVinci Resolve'] },
+  { key: 's2', icon: Palette, color: '#FF6B57', tools: ['DaVinci Resolve'] },
+  { key: 's3', icon: DeviceMobile, color: '#38BDF8', tools: ['CapCut', 'Premiere Pro'] },
+  { key: 's4', icon: Star, color: '#F59E0B', tools: ['Premiere Pro', 'DaVinci Resolve'] },
+  { key: 's5', icon: Lightning, color: '#A855F7', tools: ['After Effects', 'Fusion'] },
+  { key: 's6', icon: WaveformSlash, color: '#34D399', tools: ['Fairlight', 'Adobe Audition'] },
 ];
 
 export default function Services() {
@@ -35,7 +35,7 @@ export default function Services() {
           <p>{t('services.subtitle')}</p>
         </div>
         <div className="services-composition">
-          <aside className="services-preview" aria-hidden="true">
+          <aside className="services-preview" aria-hidden="true" style={{ '--svc-color': active.color }}>
             <div className="services-preview-top"><span>POST / PRODUCTION</span><span>{String(activeIndex + 1).padStart(2, '0')} / 06</span></div>
             <div className="services-preview-art">
               <div className="services-preview-grid" />
@@ -45,7 +45,7 @@ export default function Services() {
                   animate={{ opacity: 1, scale: 1, rotate: 0 }}
                   exit={{ opacity: 0, scale: reduce ? 1 : 1.08, rotate: reduce ? 0 : 8 }}
                   transition={{ duration: reduce ? 0 : .35, ease }}>
-                  <Icon size={94} weight="thin" />
+                  <Icon size={94} weight="duotone" />
                 </motion.div>
               </AnimatePresence>
               <span className="services-preview-index">{String(activeIndex + 1).padStart(2, '0')}</span>
@@ -59,8 +59,10 @@ export default function Services() {
           <div className="services-rows">
             {SERVICES.map((service, index) => {
               const isOpen = open === service.key;
+              const ServiceIcon = service.icon;
               return (
                 <motion.article key={service.key} className="service-editorial-row" data-open={isOpen}
+                  style={{ '--svc-color': service.color }}
                   initial={reduce ? false : { opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }}
                   transition={{ duration: .65, delay: reduce ? 0 : (index % 3) * .055, ease }}
@@ -71,6 +73,7 @@ export default function Services() {
                       onFocus={() => setPreview(service.key)}
                       onClick={() => { setOpen(isOpen ? null : service.key); setPreview(service.key); }}>
                       <span className="service-index">{String(index + 1).padStart(2, '0')}</span>
+                      <span className="service-icon-badge" aria-hidden="true"><ServiceIcon size={18} weight="duotone" /></span>
                       <span className="service-name">{t(`services.${service.key}_title`)}</span>
                       <span className="service-toggle"><Plus size={20} aria-hidden="true" /></span>
                     </button>

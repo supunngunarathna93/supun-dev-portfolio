@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, ArrowUp, CopySimple, Check, WhatsappLogo, LinkedinLogo } from '@phosphor-icons/react';
@@ -7,8 +7,8 @@ import './contact.css';
 
 const EMAIL = 'supunngunarathna3@gmail.com';
 const SOCIALS = [
-  { key: 'whatsapp', icon: WhatsappLogo, href: 'https://wa.me/94721133698', handle: '+94 72 113 3698' },
-  { key: 'linkedin', icon: LinkedinLogo, href: 'https://linkedin.com/in/supun-n-gunarathna-70ab43320', handle: 'Supun N Gunarathna' },
+  { key: 'whatsapp', icon: WhatsappLogo, color: '#25D366', href: 'https://wa.me/94721133698', handle: '+94 72 113 3698' },
+  { key: 'linkedin', icon: LinkedinLogo, color: '#0A66C2', href: 'https://linkedin.com/in/supun-n-gunarathna-70ab43320', handle: 'Supun N Gunarathna' },
 ];
 
 export default function Contact() {
@@ -76,9 +76,11 @@ export default function Contact() {
               <p className="contact-copy-status" role="status">{copyState === 'failed' ? t('contact.form.copy_failed') : copyState === 'copied' ? t('contact.copied') : ''}</p>
             </div>
             <div className="contact-social-list">
-              {SOCIALS.map(({ key, icon: Icon, href, handle }) => (
-                <a href={href} key={key} target="_blank" rel="noopener noreferrer">
-                  <Icon size={21} weight="light" aria-hidden="true" />
+              {SOCIALS.map(({ key, icon: Icon, color, href, handle }) => (
+                <a href={href} key={key} target="_blank" rel="noopener noreferrer" style={{ '--social-color': color }}>
+                  <span className="contact-social-badge" aria-hidden="true">
+                    <Icon size={20} weight="fill" />
+                  </span>
                   <span><strong>{t(`contact.${key}`)}</strong><small>{handle}</small></span>
                   <ArrowUpRight className="contact-link-arrow" size={18} aria-hidden="true" />
                 </a>

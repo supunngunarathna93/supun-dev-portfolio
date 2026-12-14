@@ -1,0 +1,126 @@
+.stack-section {
+  padding: clamp(4.5rem, 8vw, 7rem) 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--page-bg);
+}
+
+/* Subtle film-grain / studio texture matching the dark reference */
+.stack-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0);
+  background-size: 16px 16px;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+[data-theme="light"] .stack-section::before {
+  background-image: radial-gradient(rgba(16, 16, 20, 0.045) 1px, transparent 0);
+}
+
+.stack-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 780px;
+}
+
+.stack-eyebrow {
+  font: 500 0.63rem var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--smoke);
+  margin-bottom: 1.15rem;
+}
+
+.stack-eyebrow span {
+  color: var(--amber-text);
+  margin-right: 0.75rem;
+}
+
+.stack-grid {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.15rem 1.35rem;
+}
+
+.stack-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  transition: transform 0.25s var(--ease-out-expo), filter 0.25s ease;
+  cursor: default;
+}
+
+.stack-item svg {
+  width: 48px;
+  height: 48px;
+  display: block;
+  transition: filter 0.25s ease;
+}
+
+.stack-item:hover,
+.stack-item:focus-visible {
+  transform: translateY(-4px) scale(1.08);
+  outline: none;
+}
+
+.stack-item:hover svg,
+.stack-item:focus-visible svg {
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+}
+
+[data-theme="light"] .stack-item:hover svg,
+[data-theme="light"] .stack-item:focus-visible svg {
+  filter: drop-shadow(0 8px 14px rgba(16, 16, 20, 0.16));
+}
+
+.stack-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 0.28rem 0.6rem;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  color: var(--bone);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s var(--ease-out-expo);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  z-index: 10;
+}
+
+.stack-item:hover .stack-tooltip,
+.stack-item:focus-visible .stack-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 640px) {
+  .stack-grid {
+    gap: 0.9rem 1rem;
+  }
+
+  .stack-item {
+    width: 44px;
+    height: 44px;
+  }
+
+  .stack-item svg {
+    width: 40px;
+    height: 40px;
+  }
+}

@@ -80,6 +80,10 @@
       "Quick Delivery"
     ]
   },
+  "stack": {
+    "eyebrow": "Tools & software",
+    "title": "My stack"
+  },
   "services": {
     "title": "Services",
     "subtitle": "End-to-end post-production — from rough cut to final delivery.",

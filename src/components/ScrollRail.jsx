@@ -1,8 +1,8 @@
-﻿import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 const sections = [
   ['hero', 'Supun'], ['about', 'About me'], ['work', 'Selected work'], ['beforeafter', 'Before / after'],
-  ['workflow', 'Workflow'], ['services', 'Services'], ['contact', 'Contact'],
+  ['workflow', 'Workflow'], ['stack', 'My stack'], ['services', 'Services'], ['contact', 'Contact'],
 ];
 const clamp = x => Math.max(0, Math.min(1, x));
 const ease = x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
