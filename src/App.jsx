@@ -9,6 +9,7 @@ import About from './components/About';
 import Contact from './components/Contact';
 import CustomCursor from './components/CustomCursor';
 import ScrollRail from './components/ScrollRail';
+import Snowfall from './components/Snowfall';
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
       {/* Skip to main content — accessibility */}
       <a className="skip-link" href="#main-content">Skip to main content</a>
 
+      <Snowfall />
       <CustomCursor />
       <Navbar />
       <ScrollRail />
